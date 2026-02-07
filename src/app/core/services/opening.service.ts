@@ -20,7 +20,7 @@ export class OpeningService {
     /*return this.http.get<Opening[]>(this.apiUrl).pipe(
       tap(openings => this.openings.set(openings))
     );*/
-    this.http.get<any>('assets/data/ruy-lopez.json').subscribe({
+    this.http.get<any>('assets/data/openings.json').subscribe({
       next: openings => this.openings.set(openings),
       error: error => console.error('Failed to load openings:', error),
       complete: () => console.log('Openings loaded successfully')

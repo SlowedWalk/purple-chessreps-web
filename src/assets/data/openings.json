@@ -18,6 +18,14 @@
             "name": "Main Line with d3",
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
+            "startingPosition": {
+              "id": 1,
+              "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+              "sideToMove": "WHITE",
+              "comment": "Starting position",
+              "outgoingMoves": [],
+              "incomingMoves": []
+            },
             "priority": 1,
             "positions": [
               {
@@ -40,6 +48,14 @@
             "name": "Breyer Defense",
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
+            "startingPosition": {
+              "id": 1,
+              "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+              "sideToMove": "WHITE",
+              "comment": "Starting position",
+              "outgoingMoves": [],
+              "incomingMoves": []
+            },
             "priority": 2,
             "positions": []
           }
@@ -57,6 +73,13 @@
             "name": "Main Exchange Line",
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
+            "startingPosition": {
+              "id": 1,
+              "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+              "sideToMove": "WHITE",
+              "outgoingMoves": [],
+              "incomingMoves": []
+            },
             "priority": 1,
             "positions": []
           }
@@ -74,6 +97,13 @@
             "name": "Berlin Endgame",
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
+            "startingPosition": {
+              "id": 1,
+              "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+              "sideToMove": "WHITE",
+              "outgoingMoves": [],
+              "incomingMoves": []
+            },
             "priority": 1,
             "positions": []
           }
@@ -91,6 +121,13 @@
             "name": "Marshall Gambit Main Line",
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
+            "startingPosition": {
+              "id": 1,
+              "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+              "sideToMove": "WHITE",
+              "outgoingMoves": [],
+              "incomingMoves": []
+            },
             "priority": 1,
             "positions": []
           }

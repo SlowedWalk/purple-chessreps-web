@@ -8,6 +8,7 @@ import { TrainingMode } from '@/domain/models/training.model';
 import { Line } from '@/domain/models/opening.model';
 import { Position, MoveWithPosition } from '@/domain/models/position.model';
 import {EvaluationBarComponent} from '@/features/training/components/evaluation-bar/evaluation-bar.component';
+import sampleData from '../../../../../assets/data/openings.json'
 
 @Component({
   selector: 'app-training-session',
@@ -44,16 +45,31 @@ export class TrainingSessionComponent implements OnInit {
 
     this.mode.set(mode);
     this.loadLine(lineId);
+    console.log(this.line())
   }
 
   private loadLine(lineId: number): void {
     this.trainingService.startSession(lineId, this.mode()).subscribe({
       next: (session) => {
-        this.openingService.getLine(lineId).subscribe(line => {
+        /*this.openingService.getLine(lineId).subscribe(line => {
           this.line.set(line);
           this.trainingService.currentLine.set(line);
           this.startTraining();
-        });
+        });*/
+        sampleData.forEach(opening => {
+          opening.variations.forEach(variation => {
+            variation.lines.forEach(line => {
+              if (line.id === lineId) {
+                // @ts-ignore
+                this.line.set(line);
+                // @ts-ignore
+                this.trainingService.currentLine.set(line);
+                console.log("currentLine", this.trainingService.currentLine());
+                this.startTraining();
+              }
+            })
+          })
+        })
       },
       error: (error) => {
         console.error('Failed to start session:', error);
@@ -68,7 +84,7 @@ export class TrainingSessionComponent implements OnInit {
 
     this.currentPosition.set(line.startingPosition);
     this.trainingService.currentPosition.set(line.startingPosition);
-    this.loadExpectedMoves(line.startingPosition.id);
+    this.loadExpectedMoves(line.startingPositionId);
     this.checkPlayerTurn();
   }
 

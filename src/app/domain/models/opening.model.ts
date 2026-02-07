@@ -19,9 +19,11 @@ export interface Variation {
 
 export interface Line {
   id: number;
+  variationId: number;
   variation: Variation;
   name: string;
   sideToTrain: 'WHITE' | 'BLACK';
+  startingPositionId: number;
   startingPosition: Position;
   priority: number;
   positions: LinePosition[];

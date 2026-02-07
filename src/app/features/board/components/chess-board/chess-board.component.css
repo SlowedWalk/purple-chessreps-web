@@ -1,12 +1,20 @@
 .chess-board-container {
   transition: all 0.3s ease;
 }
+.bg-board-light {
+  background-color: #ecdab9;
+}
+
+.bg-board-dark {
+  background-color: #c4a076;
+  padding: 2rem;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+}
 
 .board-wrapper {
   display: inline-block;
   padding: 2rem;
   background: linear-gradient(145deg, #f3f4f6, #e5e7eb);
-  border-radius: 1rem;
 }
 .animate-glow {
   animation: glow 0.5s ease-in-out;

@@ -3,6 +3,7 @@ import { Observable, of, delay } from 'rxjs';
 import { Opening, Line, Variation } from '@/domain/models/opening.model';
 import { Position, MoveWithPosition } from '@/domain/models/position.model';
 import sampleData from '../../../assets/data/openings.json';
+import { RuyLopezMovesMock } from './ruy-lopez-moves.mock';
 
 @Injectable({
   providedIn: 'root'
@@ -45,6 +46,7 @@ export class MockOpeningService {
     throw new Error(`Line not found: ${lineId}`);
   }
 
+/*
   getLinePositions(lineId: number): Observable<Position[]> {
     // Return sample starting position for demo
     const startingPosition: Position = {
@@ -81,9 +83,61 @@ export class MockOpeningService {
 
     return of(sampleMoves).pipe(delay(200));
   }
+*/
 
   importOpening(file: File): Observable<Opening> {
     // Not implemented for mock
     throw new Error('Import not available in mock mode');
+  }
+
+  getMovesFromPosition(positionId: number): Observable<MoveWithPosition[]> {
+    // Map position IDs to move sequences
+    const positionKeyMap: Record<number, string> = {
+      1: 'start',
+      2: 'e4',
+      3: 'e4e5',
+      4: 'e4e5Nf3',
+      5: 'e4e5Nf3Nc6',
+      6: 'bb5',
+      7: 'bb5a6',
+      8: 'ba4',
+      9: 'ba4nf6',
+      10: 'castle',
+      11: 'be7',
+      12: 're1',
+      13: 'b5',
+      14: 'bb3',
+      15: 'blackcastle',
+      16: 'd3'
+    };
+
+    const key = positionKeyMap[positionId] || 'start';
+    const moves = RuyLopezMovesMock.getMoves(key);
+
+    return of(moves).pipe(delay(200));
+  }
+
+  getLinePositions(lineId: number): Observable<Position[]> {
+    // Return the full line of positions for Ruy Lopez
+    const positions: Position[] = [
+      RuyLopezMovesMock.getPosition('start')!,
+      RuyLopezMovesMock.getPosition('e4')!,
+      RuyLopezMovesMock.getPosition('e4e5')!,
+      RuyLopezMovesMock.getPosition('e4e5Nf3')!,
+      RuyLopezMovesMock.getPosition('e4e5Nf3Nc6')!,
+      RuyLopezMovesMock.getPosition('bb5')!,
+      RuyLopezMovesMock.getPosition('bb5a6')!,
+      RuyLopezMovesMock.getPosition('ba4')!,
+      RuyLopezMovesMock.getPosition('ba4nf6')!,
+      RuyLopezMovesMock.getPosition('castle')!,
+      RuyLopezMovesMock.getPosition('be7')!,
+      RuyLopezMovesMock.getPosition('re1')!,
+      RuyLopezMovesMock.getPosition('b5')!,
+      RuyLopezMovesMock.getPosition('bb3')!,
+      RuyLopezMovesMock.getPosition('blackcastle')!,
+      RuyLopezMovesMock.getPosition('d3')!
+    ];
+
+    return of(positions.filter(p => p !== undefined)).pipe(delay(200));
   }
 }

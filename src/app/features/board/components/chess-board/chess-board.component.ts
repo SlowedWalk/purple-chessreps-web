@@ -79,9 +79,11 @@ export class ChessBoardComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadPosition(this._fen());
+    console.log(this.squares());
   }
 
   private loadPosition(fen: string): void {
+    console.log(fen)
     this.game = this.chessEngine.createGame(fen);
     this.selectedSquare.set(null);
     this.legalMovesFromSelected.set([]);

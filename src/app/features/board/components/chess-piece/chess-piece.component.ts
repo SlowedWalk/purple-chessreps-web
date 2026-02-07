@@ -52,7 +52,7 @@ export class ChessPieceComponent {
   getPieceSvg(): string {
     const color = this.piece.color === 'w' ? 'white' : 'black';
     const type = this.piece.type;
-    return `/assets/pieces/${color}-${type}.svg`;
+    return `/assets/pieces/${color}-${type}.png`;
   }
 
   getPieceSymbol(): string {

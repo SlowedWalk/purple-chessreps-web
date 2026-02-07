@@ -4,7 +4,7 @@
 
   <div class="board-wrapper relative">
     <!-- Main board grid -->
-    <div class="grid grid-cols-8 w-full aspect-square shadow-2xl rounded-lg overflow-hidden">
+    <div class="grid grid-cols-8 w-full aspect-square shadow-2xl rounded-sm overflow-hidden">
       @for (item of squares(); track $index) {
         <div
           [ngClass]="getSquareClasses(item.square, item.isLight)"
