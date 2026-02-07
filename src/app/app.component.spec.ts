@@ -14,16 +14,16 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have the 'purple-chess-reps-web' title`, () => {
+  it(`should have the 'purple-chessreps-web' title`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toEqual('purple-chess-reps-web');
+    expect(app.title).toEqual('purple-chessreps-web');
   });
 
   it('should render title', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, purple-chess-reps-web');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, purple-chessreps-web');
   });
 });

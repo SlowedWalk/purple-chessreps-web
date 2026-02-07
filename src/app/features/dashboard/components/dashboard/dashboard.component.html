@@ -1,0 +1,112 @@
+<div class="dashboard-container min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
+
+  <!-- Header -->
+  <div class="max-w-7xl mx-auto mb-8">
+    <h1 class="text-4xl font-bold text-gray-900 mb-2">Training Dashboard</h1>
+    <p class="text-gray-600">Track your progress and review due lines</p>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="card text-center">
+      <div class="text-3xl font-bold text-primary-600 mb-2">{{ stats().totalLines }}</div>
+      <div class="text-sm text-gray-600">Total Lines</div>
+    </div>
+
+    <div class="card text-center">
+      <div class="text-3xl font-bold text-green-600 mb-2">{{ stats().mastered }}</div>
+      <div class="text-sm text-gray-600">Mastered</div>
+    </div>
+
+    <div class="card text-center">
+      <div class="text-3xl font-bold text-blue-600 mb-2">{{ stats().learning }}</div>
+      <div class="text-sm text-gray-600">Learning</div>
+    </div>
+
+    <div class="card text-center">
+      <div class="text-3xl font-bold text-orange-600 mb-2">{{ stats().dueToday }}</div>
+      <div class="text-sm text-gray-600">Due Today</div>
+    </div>
+  </div>
+
+  <!-- Due Lines -->
+  <div class="max-w-7xl mx-auto">
+    <div class="card">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-gray-900">Lines to Review</h2>
+        <button
+          (click)="navigateToOpenings()"
+          class="btn-primary flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+          </svg>
+          Add New Lines
+        </button>
+      </div>
+
+      @if (dueLines().length === 0) {
+        <div class="text-center py-12">
+          <svg class="w-20 h-20 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">All caught up!</h3>
+          <p class="text-gray-600 mb-4">No lines due for review right now</p>
+          <button
+            (click)="navigateToOpenings()"
+            class="btn-primary">
+            Explore Openings
+          </button>
+        </div>
+      } @else {
+        <div class="space-y-3">
+          @for (progress of dueLines(); track progress.id) {
+            <div class="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-all">
+              <div class="flex items-start justify-between mb-3">
+                <div class="flex-1">
+                  <h3 class="font-semibold text-gray-900 mb-1">
+                    {{ progress.line.name }}
+                  </h3>
+                  <p class="text-sm text-gray-600">
+                    {{ progress.line.variation.name }} • {{ progress.line.variation.opening.name }}
+                  </p>
+                </div>
+
+                <button
+                  (click)="startReview(progress.line.id)"
+                  class="btn-primary">
+                  Review
+                </button>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="mb-3">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs text-gray-600">Strength</span>
+                  <span class="text-xs font-semibold text-gray-900">
+                    {{ getStrengthPercentage(progress.strength) }}%
+                  </span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                  <div
+                    class="h-full transition-all duration-500"
+                    [ngClass]="getStrengthColor(progress.strength)"
+                    [style.width.%]="getStrengthPercentage(progress.strength)">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Metadata -->
+              <div class="flex items-center gap-4 text-xs text-gray-500">
+                <span>📅 Next: {{ formatDate(progress.nextReview) }}</span>
+                <span>🔄 Reviewed {{ progress.reviewCount }} times</span>
+                @if (progress.lastTrained) {
+                  <span>🕐 Last: {{ formatDate(progress.lastTrained) }}</span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,19 @@
+<div class="chess-piece absolute inset-0 flex items-center justify-center pointer-events-none"
+     [attr.draggable]="draggable"
+     [class.cursor-grab]="draggable"
+     [class.cursor-grabbing]="isDragging">
+
+  <!-- SVG piece (production) -->
+  <img
+    [src]="getPieceSvg()"
+    [alt]="piece.type"
+    class="w-[85%] h-[85%] select-none pointer-events-auto"
+
+    draggable="false">
+<!--  (error)="$event.target.style.display='none'"-->
+
+  <!-- Unicode fallback -->
+  <span class="text-5xl select-none piece-symbol hidden">
+    {{ getPieceSymbol() }}
+  </span>
+</div>

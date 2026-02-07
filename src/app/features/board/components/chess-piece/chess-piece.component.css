@@ -1,0 +1,17 @@
+.chess-piece img {
+  transition: transform 0.2s ease;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+}
+
+.chess-piece.dragging img {
+  transform: scale(1.1);
+  opacity: 0.7;
+}
+
+.chess-piece:not(.dragging):hover img {
+  transform: scale(1.05);
+}
+
+.piece-symbol {
+  font-family: 'Arial Unicode MS', 'Lucida Sans Unicode', sans-serif;
+}

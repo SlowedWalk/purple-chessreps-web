@@ -1,0 +1,198 @@
+<div class="opening-selector-container min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
+
+  <!-- Header -->
+  <div class="max-w-7xl mx-auto mb-8">
+    <h1 class="text-4xl font-bold text-gray-900 mb-2">Chess Opening Trainer</h1>
+    <p class="text-gray-600">Master your opening repertoire with spaced repetition</p>
+  </div>
+
+  <!-- Search & Filters -->
+  <div class="max-w-7xl mx-auto mb-6">
+    <div class="card">
+      <div class="flex flex-col md:flex-row gap-4">
+        <div class="flex-1">
+          <input
+            type="text"
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="searchQuery.set($event)"
+            placeholder="Search openings..."
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+        </div>
+
+        <div class="flex gap-2">
+          <button
+            (click)="colorFilter.set('ALL')"
+            class="px-4 py-2 rounded-lg font-medium transition-colors"
+            [class.bg-primary-600]="colorFilter() === 'ALL'"
+            [class.text-white]="colorFilter() === 'ALL'"
+            [class.bg-gray-200]="colorFilter() !== 'ALL'"
+            [class.text-gray-700]="colorFilter() !== 'ALL'">
+            All
+          </button>
+          <button
+            (click)="colorFilter.set('WHITE')"
+            class="px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2"
+            [class.bg-primary-600]="colorFilter() === 'WHITE'"
+            [class.text-white]="colorFilter() === 'WHITE'"
+            [class.bg-gray-200]="colorFilter() !== 'WHITE'"
+            [class.text-gray-700]="colorFilter() !== 'WHITE'">
+            <span>♔</span> White
+          </button>
+          <button
+            (click)="colorFilter.set('BLACK')"
+            class="px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2"
+            [class.bg-primary-600]="colorFilter() === 'BLACK'"
+            [class.text-white]="colorFilter() === 'BLACK'"
+            [class.bg-gray-200]="colorFilter() !== 'BLACK'"
+            [class.text-gray-700]="colorFilter() !== 'BLACK'">
+            <span>♚</span> Black
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Openings List -->
+    <div class="card">
+      <h2 class="text-xl font-bold mb-4 text-gray-900">Openings</h2>
+
+      @if (filteredOpenings().length === 0) {
+        <div class="text-center py-8 text-gray-500">
+          <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <p>No openings found</p>
+        </div>
+      } @else {
+        <div class="space-y-2 max-h-[600px] overflow-y-auto">
+          @for (opening of filteredOpenings(); track opening.id) {
+            <button
+              (click)="selectOpening(opening)"
+              class="w-full text-left p-4 rounded-lg border transition-all hover:shadow-md"
+              [class.border-primary-500]="selectedOpening()?.id === opening.id"
+              [class.bg-primary-50]="selectedOpening()?.id === opening.id"
+              [class.border-gray-200]="selectedOpening()?.id !== opening.id"
+              [class.hover:bg-gray-50]="selectedOpening()?.id !== opening.id">
+
+              <div class="flex items-start justify-between">
+                <div class="flex-1">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="text-2xl">{{ getColorIcon(opening.color) }}</span>
+                    <h3 class="font-bold text-gray-900">{{ opening.name }}</h3>
+                  </div>
+                  @if (opening.ecoCode) {
+                    <span class="text-xs font-mono text-gray-500">{{ opening.ecoCode }}</span>
+                  }
+                </div>
+
+                <div class="text-sm text-gray-600">
+                  {{ opening.variations.length }} variations
+                </div>
+              </div>
+
+              @if (opening.description) {
+                <p class="text-sm text-gray-600 mt-2">{{ opening.description }}</p>
+              }
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Variations -->
+    <div class="card">
+      <h2 class="text-xl font-bold mb-4 text-gray-900">Variations</h2>
+
+      @if (!selectedOpening()) {
+        <div class="text-center py-12 text-gray-500">
+          <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12"/>
+          </svg>
+          <p>Select an opening to view variations</p>
+        </div>
+      } @else {
+        <div class="space-y-2 max-h-[600px] overflow-y-auto">
+          @for (variation of selectedOpening()!.variations; track variation.id) {
+            <button
+              (click)="selectVariation(variation)"
+              class="w-full text-left p-4 rounded-lg border transition-all hover:shadow-md"
+              [class.border-primary-500]="selectedVariation()?.id === variation.id"
+              [class.bg-primary-50]="selectedVariation()?.id === variation.id"
+              [class.border-gray-200]="selectedVariation()?.id !== variation.id"
+              [class.hover:bg-gray-50]="selectedVariation()?.id !== variation.id">
+
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-semibold text-gray-900">{{ variation.name }}</h3>
+                <span
+                  class="text-xs px-2 py-1 rounded-full"
+                  [ngClass]="getDifficultyColor(variation.difficulty)">
+                  {{ variation.difficulty }}
+                </span>
+              </div>
+
+              <div class="text-sm text-gray-600">
+                {{ variation.lines.length }} lines
+              </div>
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Lines -->
+    <div class="card">
+      <h2 class="text-xl font-bold mb-4 text-gray-900">Training Lines</h2>
+
+      @if (!selectedVariation()) {
+        <div class="text-center py-12 text-gray-500">
+          <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+          </svg>
+          <p>Select a variation to view training lines</p>
+        </div>
+      } @else {
+        <div class="space-y-3 max-h-[600px] overflow-y-auto">
+          @for (line of selectedVariation()!.lines; track line.id) {
+            <div class="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-all">
+              <h3 class="font-semibold text-gray-900 mb-3">{{ line.name }}</h3>
+
+              <div class="flex items-center gap-2 text-sm text-gray-600 mb-3">
+                <span class="text-lg">{{ getColorIcon(line.sideToTrain) }}</span>
+                <span>Training as {{ line.sideToTrain }}</span>
+                <span class="text-gray-400">•</span>
+                <span>{{ line.positions.length }} positions</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  (click)="startTraining(line, 'LEARN')"
+                  class="px-3 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors text-sm font-medium">
+                  📖 Learn
+                </button>
+                <button
+                  (click)="startTraining(line, 'PRACTICE')"
+                  class="px-3 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors text-sm font-medium">
+                  ✏️ Practice
+                </button>
+                <button
+                  (click)="startTraining(line, 'DRILL')"
+                  class="px-3 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 transition-colors text-sm font-medium">
+                  ⚡ Drill
+                </button>
+                <button
+                  (click)="startTraining(line, 'TIME')"
+                  class="px-3 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors text-sm font-medium">
+                  ⏱️ Timed
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,799 @@
+[
+  {
+    "id": 1,
+    "name": "Ruy Lopez",
+    "ecoCode": "C60",
+    "color": "WHITE",
+    "description": "One of the oldest and most classical openings, starting with 1.e4 e5 2.Nf3 Nc6 3.Bb5. Named after the Spanish priest Ruy López de Segura.",
+    "variations": [
+      {
+        "id": 1,
+        "openingId": 1,
+        "name": "Morphy Defense - Closed",
+        "difficulty": "INTERMEDIATE",
+        "lines": [
+          {
+            "id": 1,
+            "variationId": 1,
+            "name": "Main Line with d3",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": [
+              {
+                "id": 1,
+                "lineId": 1,
+                "positionId": 1,
+                "depth": 0
+              },
+              {
+                "id": 2,
+                "lineId": 1,
+                "positionId": 2,
+                "depth": 1
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "variationId": 1,
+            "name": "Breyer Defense",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 2,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "openingId": 1,
+        "name": "Exchange Variation",
+        "difficulty": "BEGINNER",
+        "lines": [
+          {
+            "id": 3,
+            "variationId": 2,
+            "name": "Main Exchange Line",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "openingId": 1,
+        "name": "Berlin Defense",
+        "difficulty": "ADVANCED",
+        "lines": [
+          {
+            "id": 4,
+            "variationId": 3,
+            "name": "Berlin Endgame",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "openingId": 1,
+        "name": "Marshall Attack",
+        "difficulty": "EXPERT",
+        "lines": [
+          {
+            "id": 5,
+            "variationId": 4,
+            "name": "Marshall Gambit Main Line",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Italian Game",
+    "ecoCode": "C50",
+    "color": "WHITE",
+    "description": "An ancient opening characterized by 1.e4 e5 2.Nf3 Nc6 3.Bc4. One of the oldest recorded openings, focusing on rapid development and central control.",
+    "variations": [
+      {
+        "id": 5,
+        "openingId": 2,
+        "name": "Giuoco Piano",
+        "difficulty": "BEGINNER",
+        "lines": [
+          {
+            "id": 6,
+            "variationId": 5,
+            "name": "Main Line with d3",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          },
+          {
+            "id": 7,
+            "variationId": 5,
+            "name": "Aggressive c3-d4 Plan",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 2,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "openingId": 2,
+        "name": "Two Knights Defense",
+        "difficulty": "INTERMEDIATE",
+        "lines": [
+          {
+            "id": 8,
+            "variationId": 6,
+            "name": "Fried Liver Attack",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          },
+          {
+            "id": 9,
+            "variationId": 6,
+            "name": "Traxler Counterattack",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 2,
+            "positions": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Sicilian Defense",
+    "ecoCode": "B20",
+    "color": "BLACK",
+    "description": "The most popular response to 1.e4, characterized by 1...c5. Black immediately fights for central control and creates an asymmetric pawn structure.",
+    "variations": [
+      {
+        "id": 7,
+        "openingId": 3,
+        "name": "Najdorf Variation",
+        "difficulty": "EXPERT",
+        "lines": [
+          {
+            "id": 10,
+            "variationId": 7,
+            "name": "English Attack",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          },
+          {
+            "id": 11,
+            "variationId": 7,
+            "name": "6.Bg5 Main Line",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 2,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "openingId": 3,
+        "name": "Dragon Variation",
+        "difficulty": "ADVANCED",
+        "lines": [
+          {
+            "id": 12,
+            "variationId": 8,
+            "name": "Yugoslav Attack",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          },
+          {
+            "id": 13,
+            "variationId": 8,
+            "name": "Classical Dragon",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 2,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "openingId": 3,
+        "name": "Accelerated Dragon",
+        "difficulty": "INTERMEDIATE",
+        "lines": [
+          {
+            "id": 14,
+            "variationId": 9,
+            "name": "Maroczy Bind",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "openingId": 3,
+        "name": "Sveshnikov Variation",
+        "difficulty": "ADVANCED",
+        "lines": [
+          {
+            "id": 15,
+            "variationId": 10,
+            "name": "Main Line with Nd5",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "French Defense",
+    "ecoCode": "C00",
+    "color": "BLACK",
+    "description": "A solid defense to 1.e4 characterized by 1...e6. Black accepts a somewhat cramped position but gains a solid pawn structure and counterattacking chances.",
+    "variations": [
+      {
+        "id": 11,
+        "openingId": 4,
+        "name": "Winawer Variation",
+        "difficulty": "ADVANCED",
+        "lines": [
+          {
+            "id": 16,
+            "variationId": 11,
+            "name": "Main Line 7.Qg4",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "openingId": 4,
+        "name": "Classical Variation",
+        "difficulty": "INTERMEDIATE",
+        "lines": [
+          {
+            "id": 17,
+            "variationId": 12,
+            "name": "Steinitz Variation",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "openingId": 4,
+        "name": "Tarrasch Variation",
+        "difficulty": "INTERMEDIATE",
+        "lines": [
+          {
+            "id": 18,
+            "variationId": 13,
+            "name": "Main Line with Nf6",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Caro-Kann Defense",
+    "ecoCode": "B10",
+    "color": "BLACK",
+    "description": "A reliable defense to 1.e4 starting with 1...c6. Black aims for a solid structure while avoiding the French's problem of the bad light-squared bishop.",
+    "variations": [
+      {
+        "id": 14,
+        "openingId": 5,
+        "name": "Classical Variation",
+        "difficulty": "INTERMEDIATE",
+        "lines": [
+          {
+            "id": 19,
+            "variationId": 14,
+            "name": "Main Line with Bf5",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "openingId": 5,
+        "name": "Advance Variation",
+        "difficulty": "BEGINNER",
+        "lines": [
+          {
+            "id": 20,
+            "variationId": 15,
+            "name": "Short Variation",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "openingId": 5,
+        "name": "Exchange Variation",
+        "difficulty": "BEGINNER",
+        "lines": [
+          {
+            "id": 21,
+            "variationId": 16,
+            "name": "Panov-Botvinnik Attack",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Queen's Gambit",
+    "ecoCode": "D06",
+    "color": "WHITE",
+    "description": "One of the oldest and most respected chess openings: 1.d4 d5 2.c4. White offers a pawn to gain central control and rapid development.",
+    "variations": [
+      {
+        "id": 17,
+        "openingId": 6,
+        "name": "Queen's Gambit Declined",
+        "difficulty": "INTERMEDIATE",
+        "lines": [
+          {
+            "id": 22,
+            "variationId": 17,
+            "name": "Orthodox Defense",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          },
+          {
+            "id": 23,
+            "variationId": 17,
+            "name": "Tartakower Variation",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 2,
+            "positions": []
+          },
+          {
+            "id": 24,
+            "variationId": 17,
+            "name": "Lasker Defense",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 3,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "openingId": 6,
+        "name": "Queen's Gambit Accepted",
+        "difficulty": "BEGINNER",
+        "lines": [
+          {
+            "id": 25,
+            "variationId": 18,
+            "name": "Classical Defense",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "openingId": 6,
+        "name": "Slav Defense",
+        "difficulty": "INTERMEDIATE",
+        "lines": [
+          {
+            "id": 26,
+            "variationId": 19,
+            "name": "Main Line Slav",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "openingId": 6,
+        "name": "Semi-Slav Defense",
+        "difficulty": "ADVANCED",
+        "lines": [
+          {
+            "id": 27,
+            "variationId": 20,
+            "name": "Meran Variation",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          },
+          {
+            "id": 28,
+            "variationId": 20,
+            "name": "Anti-Meran Gambit",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 2,
+            "positions": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "King's Indian Defense",
+    "ecoCode": "E60",
+    "color": "BLACK",
+    "description": "A hypermodern defense starting with 1.d4 Nf6 2.c4 g6. Black allows White to build a large pawn center, planning to undermine and attack it later.",
+    "variations": [
+      {
+        "id": 21,
+        "openingId": 7,
+        "name": "Classical Variation",
+        "difficulty": "ADVANCED",
+        "lines": [
+          {
+            "id": 29,
+            "variationId": 21,
+            "name": "Mar del Plata",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 22,
+        "openingId": 7,
+        "name": "Sämisch Variation",
+        "difficulty": "ADVANCED",
+        "lines": [
+          {
+            "id": 30,
+            "variationId": 22,
+            "name": "Panno Variation",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 23,
+        "openingId": 7,
+        "name": "Four Pawns Attack",
+        "difficulty": "INTERMEDIATE",
+        "lines": [
+          {
+            "id": 31,
+            "variationId": 23,
+            "name": "Modern Defense",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Nimzo-Indian Defense",
+    "ecoCode": "E20",
+    "color": "BLACK",
+    "description": "A sophisticated defense: 1.d4 Nf6 2.c4 e6 3.Nc3 Bb4. Black pins the knight and fights for central control without committing pawns early.",
+    "variations": [
+      {
+        "id": 24,
+        "openingId": 8,
+        "name": "Classical Variation",
+        "difficulty": "ADVANCED",
+        "lines": [
+          {
+            "id": 32,
+            "variationId": 24,
+            "name": "Noa Variation",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 25,
+        "openingId": 8,
+        "name": "Rubinstein Variation",
+        "difficulty": "INTERMEDIATE",
+        "lines": [
+          {
+            "id": 33,
+            "variationId": 25,
+            "name": "Main Line 4.e3",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 26,
+        "openingId": 8,
+        "name": "Sämisch Variation",
+        "difficulty": "ADVANCED",
+        "lines": [
+          {
+            "id": 34,
+            "variationId": 26,
+            "name": "Accelerated Line",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "name": "English Opening",
+    "ecoCode": "A10",
+    "color": "WHITE",
+    "description": "A flexible flank opening starting with 1.c4. White controls the center from the side and keeps options open for various pawn structures.",
+    "variations": [
+      {
+        "id": 27,
+        "openingId": 9,
+        "name": "Symmetrical Variation",
+        "difficulty": "INTERMEDIATE",
+        "lines": [
+          {
+            "id": 35,
+            "variationId": 27,
+            "name": "Four Knights Variation",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 28,
+        "openingId": 9,
+        "name": "Reversed Sicilian",
+        "difficulty": "ADVANCED",
+        "lines": [
+          {
+            "id": 36,
+            "variationId": 28,
+            "name": "Botvinnik System",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 29,
+        "openingId": 9,
+        "name": "Anglo-Indian Defense",
+        "difficulty": "INTERMEDIATE",
+        "lines": [
+          {
+            "id": 37,
+            "variationId": 29,
+            "name": "King's Indian Setup",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "name": "London System",
+    "ecoCode": "D02",
+    "color": "WHITE",
+    "description": "A solid setup system: 1.d4 and Bf4. White develops pieces to natural squares regardless of Black's setup, aiming for a safe and playable middlegame.",
+    "variations": [
+      {
+        "id": 30,
+        "openingId": 10,
+        "name": "Accelerated London",
+        "difficulty": "BEGINNER",
+        "lines": [
+          {
+            "id": 38,
+            "variationId": 30,
+            "name": "Standard Setup vs d5",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          },
+          {
+            "id": 39,
+            "variationId": 30,
+            "name": "vs King's Indian Setup",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 2,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 31,
+        "openingId": 10,
+        "name": "Jobava London",
+        "difficulty": "INTERMEDIATE",
+        "lines": [
+          {
+            "id": 40,
+            "variationId": 31,
+            "name": "Nc3 and Bf4 System",
+            "sideToTrain": "WHITE",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Grünfeld Defense",
+    "ecoCode": "D70",
+    "color": "BLACK",
+    "description": "A hypermodern defense: 1.d4 Nf6 2.c4 g6 3.Nc3 d5. Black immediately challenges White's center, willing to allow White a large pawn center to attack it.",
+    "variations": [
+      {
+        "id": 32,
+        "openingId": 11,
+        "name": "Exchange Variation",
+        "difficulty": "ADVANCED",
+        "lines": [
+          {
+            "id": 41,
+            "variationId": 32,
+            "name": "Modern Exchange",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 33,
+        "openingId": 11,
+        "name": "Russian Variation",
+        "difficulty": "EXPERT",
+        "lines": [
+          {
+            "id": 42,
+            "variationId": 33,
+            "name": "Prins Variation",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Scandinavian Defense",
+    "ecoCode": "B01",
+    "color": "BLACK",
+    "description": "A straightforward defense: 1.e4 d5. Black immediately challenges the e4 pawn, leading to early simplification and quick development.",
+    "variations": [
+      {
+        "id": 34,
+        "openingId": 12,
+        "name": "Modern Variation",
+        "difficulty": "BEGINNER",
+        "lines": [
+          {
+            "id": 43,
+            "variationId": 34,
+            "name": "Main Line with Qa5",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      },
+      {
+        "id": 35,
+        "openingId": 12,
+        "name": "Classical Variation",
+        "difficulty": "BEGINNER",
+        "lines": [
+          {
+            "id": 44,
+            "variationId": 35,
+            "name": "Qd8 Retreat",
+            "sideToTrain": "BLACK",
+            "startingPositionId": 1,
+            "priority": 1,
+            "positions": []
+          }
+        ]
+      }
+    ]
+  }
+]
