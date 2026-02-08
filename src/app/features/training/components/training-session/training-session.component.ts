@@ -429,6 +429,7 @@ export class TrainingSessionComponent {
     if (boardRef && fen) {
       boardRef.setPosition(fen);
       // Disable input while browsing history (unless at latest position)
+      /*Todo make it possible to move pieces from history, and the new position should be the latest position and save to position history*/
       if (this.isAtLatestPosition()) {
         boardRef.enableInput();
       } else {
