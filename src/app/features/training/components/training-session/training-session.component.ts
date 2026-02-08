@@ -226,6 +226,13 @@ export class TrainingSessionComponent {
     // Auto-play opponent's next move(s)
     if (!this.isPlayerTurn()) {
       setTimeout(() => this.playNextOpponentMove(), 600);
+    } else {
+      // Still player's turn — re-enable input with updated dests
+      const boardRef = this.chessBoardComponent();
+      if (boardRef) {
+        boardRef.setPosition(this.chess.fen());
+        boardRef.enableInput();
+      }
     }
   }
 

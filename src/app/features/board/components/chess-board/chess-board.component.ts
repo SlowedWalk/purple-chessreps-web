@@ -213,10 +213,6 @@ export class ChessBoardComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    if (this.inputEnabled) {
-      return;
-    }
-
     try {
       const side = this.playerSide();
       const turnColor = this.chess.turn() === 'w' ? 'white' : 'black';
@@ -224,7 +220,6 @@ export class ChessBoardComponent implements AfterViewInit, OnDestroy {
       const dests = this.computeDests();
       this.board.set({
         movable: {
-          // Only allow dragging when it's the player's turn; otherwise leave undefined
           color: isPlayersTurn ? side : undefined,
           dests,
           free: false,
@@ -279,6 +274,9 @@ export class ChessBoardComponent implements AfterViewInit, OnDestroy {
     const newFen = this.chess.fen();
     this.lastMove = [from, to];
     this.applyFenToBoard(newFen, true);
+
+    // Disable input after move — parent component controls re-enabling after validation
+    this.disableInput();
 
     this.moveInput.emit({ from, to, promotion: 'q' });
   }
