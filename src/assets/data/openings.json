@@ -27,19 +27,27 @@
               "incomingMoves": []
             },
             "priority": 1,
-            "positions": [
-              {
-                "id": 1,
-                "lineId": 1,
-                "positionId": 1,
-                "depth": 0
-              },
-              {
-                "id": 2,
-                "lineId": 1,
-                "positionId": 2,
-                "depth": 1
-              }
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "We immediately occupy the center and open lines for our pieces." },
+              { "san": "e5", "idea": "Black mirrors our central control." },
+              { "san": "Nf3", "idea": "We attack the e5 pawn and develop a piece toward the center." },
+              { "san": "Nc6", "idea": "Black defends the pawn and develops." },
+              { "san": "Bb5", "idea": "This is the Ruy Lopez. We pin the knight and increase pressure on e5.", "emphasis": "IMPORTANT" },
+              { "san": "a6", "idea": "The Morphy Defense — Black asks the bishop to declare its intentions." },
+              { "san": "Ba4", "idea": "We maintain the pin while keeping the tension." },
+              { "san": "Nf6", "idea": "Black develops and attacks our e4 pawn." },
+              { "san": "O-O", "idea": "We castle to safety and connect the rooks.", "emphasis": "IMPORTANT" },
+              { "san": "Be7", "idea": "Black develops the bishop and prepares to castle." },
+              { "san": "Re1", "idea": "We reinforce the e4 pawn and place the rook on a central file." },
+              { "san": "b5", "idea": "Black chases the bishop and gains space on the queenside." },
+              { "san": "Bb3", "idea": "We retreat the bishop to a safe diagonal still aiming at f7." },
+              { "san": "d6", "idea": "Black solidifies the center and opens the c8-bishop." },
+              { "san": "c3", "idea": "We prepare d4 to build a strong center.", "emphasis": "IMPORTANT" },
+              { "san": "O-O", "idea": "Black castles to safety." },
+              { "san": "h3", "idea": "We prevent Bg4 pin and create a retreat square for our bishop." },
+              { "san": "Nb8", "idea": "The Breyer-like regrouping — the knight retreats to be rerouted to d7." },
+              { "san": "d3", "idea": "We support e4 solidly and keep a flexible pawn structure." }
             ]
           },
           {
@@ -57,7 +65,28 @@
               "incomingMoves": []
             },
             "priority": 2,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Occupy the center." },
+              { "san": "e5", "idea": "Black mirrors our pawn play." },
+              { "san": "Nf3", "idea": "Attack e5 and develop." },
+              { "san": "Nc6", "idea": "Defend the pawn." },
+              { "san": "Bb5", "idea": "The Ruy Lopez — pin the knight.", "emphasis": "IMPORTANT" },
+              { "san": "a6", "idea": "Morphy Defense." },
+              { "san": "Ba4", "idea": "Maintain the tension." },
+              { "san": "Nf6", "idea": "Counterattack e4." },
+              { "san": "O-O", "idea": "Castle and connect rooks." },
+              { "san": "Be7", "idea": "Develop and prepare castling." },
+              { "san": "Re1", "idea": "Support the e4 pawn." },
+              { "san": "b5", "idea": "Chase the bishop." },
+              { "san": "Bb3", "idea": "Safe retreat on a strong diagonal." },
+              { "san": "d6", "idea": "Solid center." },
+              { "san": "c3", "idea": "Prepare d4." },
+              { "san": "O-O", "idea": "Black castles." },
+              { "san": "h3", "idea": "Prevent Bg4." },
+              { "san": "Nb8", "idea": "The Breyer maneuver — reroute the knight via d7.", "emphasis": "IMPORTANT" },
+              { "san": "d4", "idea": "We strike in the center, challenging Black's setup." }
+            ]
           }
         ]
       },
@@ -81,7 +110,20 @@
               "incomingMoves": []
             },
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Occupy the center." },
+              { "san": "e5", "idea": "Black mirrors." },
+              { "san": "Nf3", "idea": "Attack e5." },
+              { "san": "Nc6", "idea": "Defend." },
+              { "san": "Bb5", "idea": "Ruy Lopez.", "emphasis": "IMPORTANT" },
+              { "san": "a6", "idea": "Morphy Defense." },
+              { "san": "Bxc6", "idea": "The Exchange Variation — we double Black's pawns and aim for an endgame edge.", "emphasis": "IMPORTANT" },
+              { "san": "dxc6", "idea": "Black recaptures, accepting doubled pawns but gaining the bishop pair." },
+              { "san": "O-O", "idea": "We castle quickly." },
+              { "san": "f6", "idea": "Black supports the center." },
+              { "san": "d4", "idea": "We open the position to exploit our better pawn structure." }
+            ]
           }
         ]
       },
@@ -105,7 +147,23 @@
               "incomingMoves": []
             },
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Occupy the center." },
+              { "san": "e5", "idea": "Black mirrors." },
+              { "san": "Nf3", "idea": "Attack e5 and develop." },
+              { "san": "Nc6", "idea": "Defend the pawn." },
+              { "san": "Bb5", "idea": "Ruy Lopez." },
+              { "san": "Nf6", "idea": "The Berlin Defense — Black counterattacks e4 immediately.", "emphasis": "IMPORTANT" },
+              { "san": "O-O", "idea": "Castle and prepare for central play." },
+              { "san": "Nxe4", "idea": "Black captures the pawn." },
+              { "san": "d4", "idea": "We open the center while Black's knight is on e4." },
+              { "san": "Nd6", "idea": "The knight retreats, forcing the bishop to move." },
+              { "san": "Bxc6", "idea": "We exchange to enter the Berlin Endgame.", "emphasis": "IMPORTANT" },
+              { "san": "dxc6", "idea": "Black recaptures." },
+              { "san": "dxe5", "idea": "We win back our pawn." },
+              { "san": "Nf5", "idea": "Black activates the knight to a strong outpost." }
+            ]
           }
         ]
       },
@@ -129,7 +187,27 @@
               "incomingMoves": []
             },
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Occupy the center." },
+              { "san": "e5", "idea": "Black mirrors." },
+              { "san": "Nf3", "idea": "Attack e5." },
+              { "san": "Nc6", "idea": "Defend." },
+              { "san": "Bb5", "idea": "Ruy Lopez." },
+              { "san": "a6", "idea": "Morphy Defense." },
+              { "san": "Ba4", "idea": "Maintain tension." },
+              { "san": "Nf6", "idea": "Counterattack e4." },
+              { "san": "O-O", "idea": "Castle." },
+              { "san": "Be7", "idea": "Develop." },
+              { "san": "Re1", "idea": "Support e4." },
+              { "san": "b5", "idea": "Chase the bishop." },
+              { "san": "Bb3", "idea": "Retreat." },
+              { "san": "O-O", "idea": "Black castles." },
+              { "san": "c3", "idea": "Prepare d4." },
+              { "san": "d5", "idea": "The Marshall Gambit! Black sacrifices a pawn for a fierce attack.", "emphasis": "IMPORTANT" },
+              { "san": "exd5", "idea": "We accept the gambit." },
+              { "san": "Nxd5", "idea": "Black recaptures with initiative." }
+            ]
           }
         ]
       }
@@ -155,7 +233,20 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Control the center." },
+              { "san": "e5", "idea": "Black mirrors." },
+              { "san": "Nf3", "idea": "Attack e5 and develop." },
+              { "san": "Nc6", "idea": "Defend the pawn." },
+              { "san": "Bc4", "idea": "The Italian Game — aim at the f7 weakness.", "emphasis": "IMPORTANT" },
+              { "san": "Bc5", "idea": "Giuoco Piano (Quiet Game) — Black develops symmetrically." },
+              { "san": "c3", "idea": "We prepare d4 to build a strong center." },
+              { "san": "Nf6", "idea": "Black develops and attacks e4." },
+              { "san": "d3", "idea": "Solid approach — support e4 and develop slowly." },
+              { "san": "d6", "idea": "Black mirrors with a solid setup." },
+              { "san": "O-O", "idea": "Castle and connect rooks." }
+            ]
           },
           {
             "id": 7,
@@ -164,7 +255,22 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 2,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Control the center." },
+              { "san": "e5", "idea": "Black mirrors." },
+              { "san": "Nf3", "idea": "Develop and attack e5." },
+              { "san": "Nc6", "idea": "Defend." },
+              { "san": "Bc4", "idea": "Italian Game.", "emphasis": "IMPORTANT" },
+              { "san": "Bc5", "idea": "Giuoco Piano." },
+              { "san": "c3", "idea": "Prepare the d4 push." },
+              { "san": "Nf6", "idea": "Counterattack e4." },
+              { "san": "d4", "idea": "Strike in the center immediately!", "emphasis": "IMPORTANT" },
+              { "san": "exd4", "idea": "Black captures." },
+              { "san": "cxd4", "idea": "Recapture with a strong pawn center." },
+              { "san": "Bb4+", "idea": "Black checks to disrupt our development." },
+              { "san": "Bd2", "idea": "Block the check and develop." }
+            ]
           }
         ]
       },
@@ -181,7 +287,24 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Seize the center." },
+              { "san": "e5", "idea": "Black mirrors." },
+              { "san": "Nf3", "idea": "Develop and attack." },
+              { "san": "Nc6", "idea": "Defend." },
+              { "san": "Bc4", "idea": "Italian Game." },
+              { "san": "Nf6", "idea": "The Two Knights Defense — Black counterattacks instead of Bc5.", "emphasis": "IMPORTANT" },
+              { "san": "Ng5", "idea": "We attack the f7 square directly!", "emphasis": "IMPORTANT" },
+              { "san": "d5", "idea": "Black must counter in the center." },
+              { "san": "exd5", "idea": "We capture." },
+              { "san": "Na5", "idea": "Black attacks our bishop." },
+              { "san": "Bb5+", "idea": "We check to disrupt Black's coordination." },
+              { "san": "c6", "idea": "Black blocks." },
+              { "san": "dxc6", "idea": "We capture and open lines." },
+              { "san": "bxc6", "idea": "Black recaptures." },
+              { "san": "Qf3", "idea": "We develop the queen with threats on f7." }
+            ]
           },
           {
             "id": 9,
@@ -190,7 +313,20 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 2,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Center control." },
+              { "san": "e5", "idea": "Black mirrors." },
+              { "san": "Nf3", "idea": "Develop." },
+              { "san": "Nc6", "idea": "Defend." },
+              { "san": "Bc4", "idea": "Italian Game." },
+              { "san": "Nf6", "idea": "Two Knights." },
+              { "san": "Ng5", "idea": "Attack f7." },
+              { "san": "Bc5", "idea": "The Traxler Counterattack! Black ignores the f7 threat and counterattacks f2.", "emphasis": "IMPORTANT" },
+              { "san": "Nxf7", "idea": "We accept the challenge and fork queen and rook." },
+              { "san": "Bxf2+", "idea": "Black sacrifices back." },
+              { "san": "Kf1", "idea": "We step away from the check." }
+            ]
           }
         ]
       }
@@ -216,7 +352,23 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "White occupies the center." },
+              { "san": "c5", "idea": "The Sicilian Defense — fight for central squares asymmetrically.", "emphasis": "IMPORTANT" },
+              { "san": "Nf3", "idea": "White develops." },
+              { "san": "d6", "idea": "We prepare a flexible pawn structure." },
+              { "san": "d4", "idea": "White opens the center." },
+              { "san": "cxd4", "idea": "We exchange to get an asymmetric position." },
+              { "san": "Nxd4", "idea": "White recaptures." },
+              { "san": "Nf6", "idea": "Develop and attack e4." },
+              { "san": "Nc3", "idea": "White develops." },
+              { "san": "a6", "idea": "The Najdorf! Flexible and multipurpose — controls b5 and prepares expansion.", "emphasis": "IMPORTANT" },
+              { "san": "Be3", "idea": "The English Attack setup." },
+              { "san": "e5", "idea": "We challenge the center and push back the knight." },
+              { "san": "Nb3", "idea": "White retreats." },
+              { "san": "Be6", "idea": "We develop actively." }
+            ]
           },
           {
             "id": 11,
@@ -225,7 +377,23 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 2,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "White occupies the center." },
+              { "san": "c5", "idea": "Sicilian Defense." },
+              { "san": "Nf3", "idea": "Develop." },
+              { "san": "d6", "idea": "Flexible." },
+              { "san": "d4", "idea": "Open the center." },
+              { "san": "cxd4", "idea": "Exchange." },
+              { "san": "Nxd4", "idea": "Recapture." },
+              { "san": "Nf6", "idea": "Develop and attack e4." },
+              { "san": "Nc3", "idea": "Develop." },
+              { "san": "a6", "idea": "The Najdorf.", "emphasis": "IMPORTANT" },
+              { "san": "Bg5", "idea": "White pins the knight — the sharpest line.", "emphasis": "IMPORTANT" },
+              { "san": "e6", "idea": "We solidify the center and prepare development." },
+              { "san": "f4", "idea": "White plays aggressively." },
+              { "san": "Be7", "idea": "We develop and prepare to castle." }
+            ]
           }
         ]
       },
@@ -242,7 +410,25 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "White occupies the center." },
+              { "san": "c5", "idea": "Sicilian Defense." },
+              { "san": "Nf3", "idea": "Develop." },
+              { "san": "d6", "idea": "Flexible center." },
+              { "san": "d4", "idea": "Open the center." },
+              { "san": "cxd4", "idea": "Exchange." },
+              { "san": "Nxd4", "idea": "Recapture." },
+              { "san": "Nf6", "idea": "Develop." },
+              { "san": "Nc3", "idea": "Develop." },
+              { "san": "g6", "idea": "The Dragon — fianchetto the bishop for powerful diagonal control.", "emphasis": "IMPORTANT" },
+              { "san": "Be3", "idea": "White develops and prepares the Yugoslav Attack." },
+              { "san": "Bg7", "idea": "Complete the fianchetto." },
+              { "san": "f3", "idea": "White prepares a kingside pawn storm." },
+              { "san": "O-O", "idea": "We castle and get ready for the fight." },
+              { "san": "Qd2", "idea": "White prepares to castle queenside." },
+              { "san": "Nc6", "idea": "We develop and put pressure on d4." }
+            ]
           },
           {
             "id": 13,
@@ -251,7 +437,25 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 2,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Center control." },
+              { "san": "c5", "idea": "Sicilian." },
+              { "san": "Nf3", "idea": "Develop." },
+              { "san": "d6", "idea": "Flexible." },
+              { "san": "d4", "idea": "Open center." },
+              { "san": "cxd4", "idea": "Exchange." },
+              { "san": "Nxd4", "idea": "Recapture." },
+              { "san": "Nf6", "idea": "Develop and attack e4." },
+              { "san": "Nc3", "idea": "Develop." },
+              { "san": "g6", "idea": "Dragon setup.", "emphasis": "IMPORTANT" },
+              { "san": "Be2", "idea": "White chooses the classical, quieter approach." },
+              { "san": "Bg7", "idea": "Fianchetto complete." },
+              { "san": "O-O", "idea": "White castles kingside." },
+              { "san": "O-O", "idea": "We castle as well — a balanced position." },
+              { "san": "Nb3", "idea": "White repositions the knight." },
+              { "san": "Nc6", "idea": "We develop with pressure on the center." }
+            ]
           }
         ]
       },
@@ -268,7 +472,23 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Center control." },
+              { "san": "c5", "idea": "Sicilian." },
+              { "san": "Nf3", "idea": "Develop." },
+              { "san": "Nc6", "idea": "We develop the knight first — the Accelerated Dragon move order.", "emphasis": "IMPORTANT" },
+              { "san": "d4", "idea": "White opens the center." },
+              { "san": "cxd4", "idea": "Exchange." },
+              { "san": "Nxd4", "idea": "Recapture." },
+              { "san": "g6", "idea": "Fianchetto — skipping ...d6 to avoid the Yugoslav Attack." },
+              { "san": "c4", "idea": "The Maroczy Bind — White clamps down on d5.", "emphasis": "IMPORTANT" },
+              { "san": "Bg7", "idea": "Complete the fianchetto." },
+              { "san": "Be3", "idea": "White develops." },
+              { "san": "Nf6", "idea": "Develop and attack e4." },
+              { "san": "Nc3", "idea": "White develops." },
+              { "san": "O-O", "idea": "We castle." }
+            ]
           }
         ]
       },
@@ -285,7 +505,25 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Center." },
+              { "san": "c5", "idea": "Sicilian." },
+              { "san": "Nf3", "idea": "Develop." },
+              { "san": "Nc6", "idea": "Develop." },
+              { "san": "d4", "idea": "Open the center." },
+              { "san": "cxd4", "idea": "Exchange." },
+              { "san": "Nxd4", "idea": "Recapture." },
+              { "san": "Nf6", "idea": "Develop." },
+              { "san": "Nc3", "idea": "Develop." },
+              { "san": "e5", "idea": "The Sveshnikov! We seize space but accept a hole on d5.", "emphasis": "IMPORTANT" },
+              { "san": "Nb5", "idea": "White targets the d6 weakness." },
+              { "san": "d6", "idea": "We defend and maintain our pawn chain." },
+              { "san": "Bg5", "idea": "White pins the knight." },
+              { "san": "a6", "idea": "We kick the knight." },
+              { "san": "Na3", "idea": "The knight retreats." },
+              { "san": "b5", "idea": "We expand on the queenside.", "emphasis": "IMPORTANT" }
+            ]
           }
         ]
       }
@@ -311,7 +549,23 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "White occupies the center." },
+              { "san": "e6", "idea": "The French Defense — solid and strategic.", "emphasis": "IMPORTANT" },
+              { "san": "d4", "idea": "White builds a broad center." },
+              { "san": "d5", "idea": "We challenge the center directly." },
+              { "san": "Nc3", "idea": "White defends e4." },
+              { "san": "Bb4", "idea": "The Winawer — we pin the knight and attack e4.", "emphasis": "IMPORTANT" },
+              { "san": "e5", "idea": "White advances, gaining space." },
+              { "san": "c5", "idea": "We strike at the base of White's pawn chain." },
+              { "san": "a3", "idea": "White forces the bishop to declare." },
+              { "san": "Bxc3+", "idea": "We capture and double White's pawns." },
+              { "san": "bxc3", "idea": "White recaptures." },
+              { "san": "Ne7", "idea": "We develop the knight flexibly." },
+              { "san": "Qg4", "idea": "White aims at g7.", "emphasis": "IMPORTANT" },
+              { "san": "Qc7", "idea": "We protect g7 and prepare queenside play." }
+            ]
           }
         ]
       },
@@ -328,7 +582,21 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Center control." },
+              { "san": "e6", "idea": "French Defense." },
+              { "san": "d4", "idea": "Broad center." },
+              { "san": "d5", "idea": "Challenge." },
+              { "san": "Nc3", "idea": "Defend e4." },
+              { "san": "Nf6", "idea": "The Classical French — we develop and attack e4.", "emphasis": "IMPORTANT" },
+              { "san": "e5", "idea": "White advances." },
+              { "san": "Nfd7", "idea": "We retreat the knight to prepare f6 or c5." },
+              { "san": "f4", "idea": "White supports the center aggressively." },
+              { "san": "c5", "idea": "We strike at d4." },
+              { "san": "Nf3", "idea": "White develops." },
+              { "san": "Nc6", "idea": "We develop with pressure." }
+            ]
           }
         ]
       },
@@ -345,7 +613,21 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Center." },
+              { "san": "e6", "idea": "French." },
+              { "san": "d4", "idea": "Broad center." },
+              { "san": "d5", "idea": "Challenge." },
+              { "san": "Nd2", "idea": "The Tarrasch — White avoids the Winawer pin.", "emphasis": "IMPORTANT" },
+              { "san": "Nf6", "idea": "We develop and attack e4." },
+              { "san": "e5", "idea": "White advances." },
+              { "san": "Nfd7", "idea": "Retreat and prepare c5." },
+              { "san": "Bd3", "idea": "White develops." },
+              { "san": "c5", "idea": "We strike at the pawn chain." },
+              { "san": "c3", "idea": "White supports d4." },
+              { "san": "Nc6", "idea": "We develop with pressure on d4." }
+            ]
           }
         ]
       }
@@ -371,7 +653,23 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "White occupies the center." },
+              { "san": "c6", "idea": "The Caro-Kann — prepare d5 with pawn support.", "emphasis": "IMPORTANT" },
+              { "san": "d4", "idea": "White builds a broad center." },
+              { "san": "d5", "idea": "We challenge immediately." },
+              { "san": "Nc3", "idea": "White defends e4." },
+              { "san": "dxe4", "idea": "We capture to develop the bishop before playing e6." },
+              { "san": "Nxe4", "idea": "White recaptures." },
+              { "san": "Bf5", "idea": "The key Caro-Kann idea — develop the bishop BEFORE playing e6.", "emphasis": "IMPORTANT" },
+              { "san": "Ng3", "idea": "White attacks the bishop." },
+              { "san": "Bg6", "idea": "We retreat to a solid square." },
+              { "san": "h4", "idea": "White tries to weaken our kingside." },
+              { "san": "h6", "idea": "We prevent h5." },
+              { "san": "Nf3", "idea": "White develops." },
+              { "san": "Nd7", "idea": "We develop flexibly." }
+            ]
           }
         ]
       },
@@ -388,7 +686,21 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Center." },
+              { "san": "c6", "idea": "Caro-Kann." },
+              { "san": "d4", "idea": "Broad center." },
+              { "san": "d5", "idea": "Challenge." },
+              { "san": "e5", "idea": "The Advance Variation — White gains space.", "emphasis": "IMPORTANT" },
+              { "san": "Bf5", "idea": "Develop the bishop before it gets locked in." },
+              { "san": "Nf3", "idea": "White develops." },
+              { "san": "e6", "idea": "We solidify and prepare to undermine with c5." },
+              { "san": "Be2", "idea": "The Short Variation — quiet development." },
+              { "san": "c5", "idea": "We strike at the base of the pawn chain.", "emphasis": "IMPORTANT" },
+              { "san": "O-O", "idea": "White castles." },
+              { "san": "Nc6", "idea": "We develop with pressure on d4." }
+            ]
           }
         ]
       },
@@ -405,7 +717,21 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Center." },
+              { "san": "c6", "idea": "Caro-Kann." },
+              { "san": "d4", "idea": "Broad center." },
+              { "san": "d5", "idea": "Challenge." },
+              { "san": "exd5", "idea": "White exchanges." },
+              { "san": "cxd5", "idea": "We recapture, opening the c-file." },
+              { "san": "c4", "idea": "The Panov-Botvinnik Attack — White strikes at our d5 pawn.", "emphasis": "IMPORTANT" },
+              { "san": "Nf6", "idea": "We develop and protect d5." },
+              { "san": "Nc3", "idea": "White develops." },
+              { "san": "e6", "idea": "We solidify the center." },
+              { "san": "Nf3", "idea": "White develops." },
+              { "san": "Be7", "idea": "We develop and prepare to castle." }
+            ]
           }
         ]
       }
@@ -431,7 +757,21 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "Occupy the center." },
+              { "san": "d5", "idea": "Black mirrors." },
+              { "san": "c4", "idea": "The Queen's Gambit — we offer a pawn for central control.", "emphasis": "IMPORTANT" },
+              { "san": "e6", "idea": "Black declines and holds the center." },
+              { "san": "Nc3", "idea": "We develop and pressure d5." },
+              { "san": "Nf6", "idea": "Black develops." },
+              { "san": "Bg5", "idea": "We pin the knight to the queen." },
+              { "san": "Be7", "idea": "Black unpins." },
+              { "san": "e3", "idea": "We solidify our center." },
+              { "san": "O-O", "idea": "Black castles." },
+              { "san": "Nf3", "idea": "We develop." },
+              { "san": "Nbd7", "idea": "The Orthodox Defense — solid and reliable." }
+            ]
           },
           {
             "id": 23,
@@ -440,7 +780,23 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 2,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "Center." },
+              { "san": "d5", "idea": "Mirror." },
+              { "san": "c4", "idea": "Queen's Gambit.", "emphasis": "IMPORTANT" },
+              { "san": "e6", "idea": "Decline." },
+              { "san": "Nc3", "idea": "Develop." },
+              { "san": "Nf6", "idea": "Develop." },
+              { "san": "Bg5", "idea": "Pin." },
+              { "san": "Be7", "idea": "Unpin." },
+              { "san": "e3", "idea": "Solidify." },
+              { "san": "O-O", "idea": "Castle." },
+              { "san": "Nf3", "idea": "Develop." },
+              { "san": "b6", "idea": "The Tartakower — fianchetto the queen's bishop.", "emphasis": "IMPORTANT" },
+              { "san": "cxd5", "idea": "We exchange to create an IQP position." },
+              { "san": "Nxd5", "idea": "Black recaptures with the knight." }
+            ]
           },
           {
             "id": 24,
@@ -449,7 +805,23 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 3,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "Center." },
+              { "san": "d5", "idea": "Mirror." },
+              { "san": "c4", "idea": "Queen's Gambit." },
+              { "san": "e6", "idea": "Decline." },
+              { "san": "Nc3", "idea": "Develop." },
+              { "san": "Nf6", "idea": "Develop." },
+              { "san": "Bg5", "idea": "Pin." },
+              { "san": "Be7", "idea": "Unpin." },
+              { "san": "e3", "idea": "Solidify." },
+              { "san": "O-O", "idea": "Castle." },
+              { "san": "Nf3", "idea": "Develop." },
+              { "san": "Ne4", "idea": "The Lasker Defense — Black simplifies to equalize.", "emphasis": "IMPORTANT" },
+              { "san": "Bxe7", "idea": "We exchange to avoid complications." },
+              { "san": "Qxe7", "idea": "Black recaptures." }
+            ]
           }
         ]
       },
@@ -466,7 +838,20 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "Center control." },
+              { "san": "d5", "idea": "Mirror." },
+              { "san": "c4", "idea": "Queen's Gambit.", "emphasis": "IMPORTANT" },
+              { "san": "dxc4", "idea": "Black accepts the gambit." },
+              { "san": "Nf3", "idea": "We develop — no rush to recapture." },
+              { "san": "Nf6", "idea": "Black develops." },
+              { "san": "e3", "idea": "We prepare to recapture the pawn." },
+              { "san": "e6", "idea": "Black solidifies." },
+              { "san": "Bxc4", "idea": "We recapture with development." },
+              { "san": "c5", "idea": "Black challenges our center." },
+              { "san": "O-O", "idea": "We castle." }
+            ]
           }
         ]
       },
@@ -483,7 +868,21 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "Center." },
+              { "san": "d5", "idea": "Mirror." },
+              { "san": "c4", "idea": "Queen's Gambit." },
+              { "san": "c6", "idea": "The Slav Defense — support d5 without blocking the c8-bishop.", "emphasis": "IMPORTANT" },
+              { "san": "Nf3", "idea": "We develop." },
+              { "san": "Nf6", "idea": "Black develops." },
+              { "san": "Nc3", "idea": "We pressure d5." },
+              { "san": "dxc4", "idea": "Black captures." },
+              { "san": "a4", "idea": "We prevent b5 to hold the pawn." },
+              { "san": "Bf5", "idea": "Black develops the bishop actively." },
+              { "san": "e3", "idea": "We prepare to recapture." },
+              { "san": "e6", "idea": "Black solidifies." }
+            ]
           }
         ]
       },
@@ -500,7 +899,23 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "Center." },
+              { "san": "d5", "idea": "Mirror." },
+              { "san": "c4", "idea": "Queen's Gambit." },
+              { "san": "c6", "idea": "Slav structure." },
+              { "san": "Nf3", "idea": "Develop." },
+              { "san": "Nf6", "idea": "Develop." },
+              { "san": "Nc3", "idea": "Pressure d5." },
+              { "san": "e6", "idea": "The Semi-Slav — combining Slav and QGD ideas.", "emphasis": "IMPORTANT" },
+              { "san": "e3", "idea": "We solidify." },
+              { "san": "Nbd7", "idea": "Black develops." },
+              { "san": "Bd3", "idea": "We develop toward the kingside." },
+              { "san": "dxc4", "idea": "Black captures." },
+              { "san": "Bxc4", "idea": "We recapture with active development." },
+              { "san": "b5", "idea": "The Meran — Black expands on the queenside.", "emphasis": "IMPORTANT" }
+            ]
           },
           {
             "id": 28,
@@ -509,7 +924,21 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 2,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "Center." },
+              { "san": "d5", "idea": "Mirror." },
+              { "san": "c4", "idea": "Queen's Gambit." },
+              { "san": "c6", "idea": "Slav." },
+              { "san": "Nf3", "idea": "Develop." },
+              { "san": "Nf6", "idea": "Develop." },
+              { "san": "Nc3", "idea": "Pressure d5." },
+              { "san": "e6", "idea": "Semi-Slav." },
+              { "san": "Bg5", "idea": "The Anti-Meran — we pin the knight before Black can play dxc4.", "emphasis": "IMPORTANT" },
+              { "san": "h6", "idea": "Black challenges the bishop." },
+              { "san": "Bxf6", "idea": "We capture." },
+              { "san": "Qxf6", "idea": "Black recaptures." }
+            ]
           }
         ]
       }
@@ -535,7 +964,25 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "White occupies the center." },
+              { "san": "Nf6", "idea": "We develop flexibly.", "emphasis": "IMPORTANT" },
+              { "san": "c4", "idea": "White expands." },
+              { "san": "g6", "idea": "King's Indian setup — fianchetto.", "emphasis": "IMPORTANT" },
+              { "san": "Nc3", "idea": "White develops." },
+              { "san": "Bg7", "idea": "Complete the fianchetto." },
+              { "san": "e4", "idea": "White builds a massive center." },
+              { "san": "d6", "idea": "We maintain flexibility." },
+              { "san": "Nf3", "idea": "White develops." },
+              { "san": "O-O", "idea": "We castle." },
+              { "san": "Be2", "idea": "The Classical Variation." },
+              { "san": "e5", "idea": "We strike at the center!", "emphasis": "IMPORTANT" },
+              { "san": "d5", "idea": "White closes the center." },
+              { "san": "Nbd7", "idea": "We prepare the kingside pawn storm." },
+              { "san": "O-O", "idea": "White castles." },
+              { "san": "f5", "idea": "The Mar del Plata — a direct kingside attack!", "emphasis": "IMPORTANT" }
+            ]
           }
         ]
       },
@@ -552,7 +999,23 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "Center." },
+              { "san": "Nf6", "idea": "Develop." },
+              { "san": "c4", "idea": "Expand." },
+              { "san": "g6", "idea": "King's Indian." },
+              { "san": "Nc3", "idea": "Develop." },
+              { "san": "Bg7", "idea": "Fianchetto." },
+              { "san": "e4", "idea": "Big center." },
+              { "san": "d6", "idea": "Flexible." },
+              { "san": "f3", "idea": "The Sämisch — White supports e4 very solidly.", "emphasis": "IMPORTANT" },
+              { "san": "O-O", "idea": "We castle." },
+              { "san": "Be3", "idea": "White develops." },
+              { "san": "Nc6", "idea": "We develop and prepare a6-b5." },
+              { "san": "Qd2", "idea": "White prepares to castle queenside." },
+              { "san": "a6", "idea": "The Panno — we prepare queenside expansion.", "emphasis": "IMPORTANT" }
+            ]
           }
         ]
       },
@@ -569,7 +1032,21 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "Center." },
+              { "san": "Nf6", "idea": "Develop." },
+              { "san": "c4", "idea": "Expand." },
+              { "san": "g6", "idea": "King's Indian." },
+              { "san": "Nc3", "idea": "Develop." },
+              { "san": "Bg7", "idea": "Fianchetto." },
+              { "san": "e4", "idea": "Big center." },
+              { "san": "d6", "idea": "Flexible." },
+              { "san": "f4", "idea": "The Four Pawns Attack — very aggressive!", "emphasis": "IMPORTANT" },
+              { "san": "O-O", "idea": "We castle first." },
+              { "san": "Nf3", "idea": "White develops." },
+              { "san": "c5", "idea": "We challenge the center immediately.", "emphasis": "IMPORTANT" }
+            ]
           }
         ]
       }
@@ -595,7 +1072,23 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "White occupies the center." },
+              { "san": "Nf6", "idea": "We develop." },
+              { "san": "c4", "idea": "White expands." },
+              { "san": "e6", "idea": "We prepare Bb4." },
+              { "san": "Nc3", "idea": "White develops." },
+              { "san": "Bb4", "idea": "The Nimzo-Indian — we pin the knight!", "emphasis": "IMPORTANT" },
+              { "san": "Qc2", "idea": "The Classical — White avoids doubled pawns." },
+              { "san": "O-O", "idea": "We castle." },
+              { "san": "a3", "idea": "White forces the bishop." },
+              { "san": "Bxc3+", "idea": "We capture." },
+              { "san": "Qxc3", "idea": "White recaptures with the queen." },
+              { "san": "b6", "idea": "We prepare to fianchetto.", "emphasis": "IMPORTANT" },
+              { "san": "Bg5", "idea": "White pins our knight." },
+              { "san": "Bb7", "idea": "We complete the fianchetto." }
+            ]
           }
         ]
       },
@@ -612,7 +1105,21 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "Center." },
+              { "san": "Nf6", "idea": "Develop." },
+              { "san": "c4", "idea": "Expand." },
+              { "san": "e6", "idea": "Prepare Bb4." },
+              { "san": "Nc3", "idea": "Develop." },
+              { "san": "Bb4", "idea": "Nimzo-Indian.", "emphasis": "IMPORTANT" },
+              { "san": "e3", "idea": "The Rubinstein — solid and positional." },
+              { "san": "O-O", "idea": "We castle." },
+              { "san": "Bd3", "idea": "White develops." },
+              { "san": "d5", "idea": "We challenge the center." },
+              { "san": "Nf3", "idea": "White develops." },
+              { "san": "c5", "idea": "We strike at d4.", "emphasis": "IMPORTANT" }
+            ]
           }
         ]
       },
@@ -629,7 +1136,21 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "Center." },
+              { "san": "Nf6", "idea": "Develop." },
+              { "san": "c4", "idea": "Expand." },
+              { "san": "e6", "idea": "Prepare." },
+              { "san": "Nc3", "idea": "Develop." },
+              { "san": "Bb4", "idea": "Nimzo-Indian." },
+              { "san": "a3", "idea": "The Sämisch — White immediately challenges the bishop.", "emphasis": "IMPORTANT" },
+              { "san": "Bxc3+", "idea": "We capture and double White's pawns." },
+              { "san": "bxc3", "idea": "White recaptures." },
+              { "san": "c5", "idea": "We target the doubled pawns." },
+              { "san": "f3", "idea": "White prepares e4." },
+              { "san": "d5", "idea": "We fight for the center.", "emphasis": "IMPORTANT" }
+            ]
           }
         ]
       }
@@ -655,7 +1176,20 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "c4", "idea": "The English Opening — control the center from the flank.", "emphasis": "IMPORTANT" },
+              { "san": "c5", "idea": "Black mirrors — the Symmetrical Variation." },
+              { "san": "Nc3", "idea": "We develop." },
+              { "san": "Nc6", "idea": "Black develops." },
+              { "san": "Nf3", "idea": "We develop." },
+              { "san": "Nf6", "idea": "Four Knights setup." },
+              { "san": "g3", "idea": "We prepare to fianchetto." },
+              { "san": "d5", "idea": "Black strikes in the center." },
+              { "san": "cxd5", "idea": "We capture." },
+              { "san": "Nxd5", "idea": "Black recaptures." },
+              { "san": "Bg2", "idea": "We complete the fianchetto — powerful on the long diagonal." }
+            ]
           }
         ]
       },
@@ -672,7 +1206,21 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "c4", "idea": "English Opening." },
+              { "san": "e5", "idea": "Black occupies the center." },
+              { "san": "Nc3", "idea": "We develop." },
+              { "san": "Nc6", "idea": "Black develops." },
+              { "san": "g3", "idea": "We prepare the fianchetto." },
+              { "san": "g6", "idea": "Black mirrors." },
+              { "san": "Bg2", "idea": "Complete the fianchetto." },
+              { "san": "Bg7", "idea": "Black does the same." },
+              { "san": "e3", "idea": "The Botvinnik System — prepare d4.", "emphasis": "IMPORTANT" },
+              { "san": "d6", "idea": "Black stays flexible." },
+              { "san": "Nge2", "idea": "We develop the knight to support d4." },
+              { "san": "Nf6", "idea": "Black develops." }
+            ]
           }
         ]
       },
@@ -689,7 +1237,20 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "c4", "idea": "English Opening." },
+              { "san": "Nf6", "idea": "Black plays the Anglo-Indian." },
+              { "san": "Nc3", "idea": "We develop." },
+              { "san": "g6", "idea": "Black goes for King's Indian setup." },
+              { "san": "e4", "idea": "We seize the center.", "emphasis": "IMPORTANT" },
+              { "san": "d6", "idea": "Black plays flexibly." },
+              { "san": "d4", "idea": "We build a broad center." },
+              { "san": "Bg7", "idea": "Black fianchettoes." },
+              { "san": "Nf3", "idea": "We develop." },
+              { "san": "O-O", "idea": "Black castles." },
+              { "san": "Be2", "idea": "We develop and prepare to castle." }
+            ]
           }
         ]
       }
@@ -715,7 +1276,22 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "Occupy the center." },
+              { "san": "d5", "idea": "Black mirrors." },
+              { "san": "Bf4", "idea": "The London System — develop the bishop before e3.", "emphasis": "IMPORTANT" },
+              { "san": "Nf6", "idea": "Black develops." },
+              { "san": "e3", "idea": "We solidify the center." },
+              { "san": "c5", "idea": "Black challenges our center." },
+              { "san": "c3", "idea": "We support d4." },
+              { "san": "Nc6", "idea": "Black develops." },
+              { "san": "Nd2", "idea": "We develop flexibly." },
+              { "san": "e6", "idea": "Black solidifies." },
+              { "san": "Ngf3", "idea": "We complete development." },
+              { "san": "Bd6", "idea": "Black tries to exchange our bishop." },
+              { "san": "Bg3", "idea": "We retreat to maintain the bishop." }
+            ]
           },
           {
             "id": 39,
@@ -724,7 +1300,22 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 2,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "Center." },
+              { "san": "Nf6", "idea": "Black develops." },
+              { "san": "Bf4", "idea": "London System.", "emphasis": "IMPORTANT" },
+              { "san": "g6", "idea": "Black goes for King's Indian." },
+              { "san": "e3", "idea": "Solidify." },
+              { "san": "Bg7", "idea": "Fianchetto." },
+              { "san": "Nf3", "idea": "We develop." },
+              { "san": "O-O", "idea": "Black castles." },
+              { "san": "Be2", "idea": "We develop." },
+              { "san": "d6", "idea": "Black plays d6." },
+              { "san": "O-O", "idea": "We castle." },
+              { "san": "Nbd7", "idea": "Black develops." },
+              { "san": "h3", "idea": "We prevent Nh5 or Ng4." }
+            ]
           }
         ]
       },
@@ -741,7 +1332,20 @@
             "sideToTrain": "WHITE",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "Center." },
+              { "san": "d5", "idea": "Mirror." },
+              { "san": "Nc3", "idea": "The Jobava London — an aggressive take on the London.", "emphasis": "IMPORTANT" },
+              { "san": "Nf6", "idea": "Black develops." },
+              { "san": "Bf4", "idea": "We develop the bishop actively." },
+              { "san": "e6", "idea": "Black solidifies." },
+              { "san": "e3", "idea": "We support." },
+              { "san": "Bd6", "idea": "Black challenges our bishop." },
+              { "san": "Bg3", "idea": "We retreat." },
+              { "san": "O-O", "idea": "Black castles." },
+              { "san": "Bd3", "idea": "We develop toward the kingside." }
+            ]
           }
         ]
       }
@@ -767,7 +1371,25 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "White occupies the center." },
+              { "san": "Nf6", "idea": "We develop." },
+              { "san": "c4", "idea": "White expands." },
+              { "san": "g6", "idea": "Fianchetto." },
+              { "san": "Nc3", "idea": "White develops." },
+              { "san": "d5", "idea": "The Grünfeld! We immediately challenge White's center.", "emphasis": "IMPORTANT" },
+              { "san": "cxd5", "idea": "White exchanges." },
+              { "san": "Nxd5", "idea": "We recapture." },
+              { "san": "e4", "idea": "White builds a big center." },
+              { "san": "Nxc3", "idea": "We exchange." },
+              { "san": "bxc3", "idea": "White recaptures." },
+              { "san": "Bg7", "idea": "We fianchetto — the bishop is a monster on this diagonal.", "emphasis": "IMPORTANT" },
+              { "san": "Nf3", "idea": "White develops." },
+              { "san": "c5", "idea": "We attack the center!" },
+              { "san": "Be2", "idea": "White develops." },
+              { "san": "Nc6", "idea": "We develop with pressure." }
+            ]
           }
         ]
       },
@@ -784,7 +1406,23 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "d4", "idea": "Center." },
+              { "san": "Nf6", "idea": "Develop." },
+              { "san": "c4", "idea": "Expand." },
+              { "san": "g6", "idea": "Fianchetto." },
+              { "san": "Nc3", "idea": "Develop." },
+              { "san": "d5", "idea": "Grünfeld.", "emphasis": "IMPORTANT" },
+              { "san": "Nf3", "idea": "The Russian System — White develops before committing." },
+              { "san": "Bg7", "idea": "We fianchetto." },
+              { "san": "Qb3", "idea": "White pressures d5 and b7." },
+              { "san": "dxc4", "idea": "We capture." },
+              { "san": "Qxc4", "idea": "White recaptures." },
+              { "san": "O-O", "idea": "We castle." },
+              { "san": "e4", "idea": "White builds the center." },
+              { "san": "a6", "idea": "We prepare b5 to challenge the queen.", "emphasis": "IMPORTANT" }
+            ]
           }
         ]
       }
@@ -810,7 +1448,21 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "White occupies the center." },
+              { "san": "d5", "idea": "The Scandinavian — immediate counterplay!", "emphasis": "IMPORTANT" },
+              { "san": "exd5", "idea": "White captures." },
+              { "san": "Qxd5", "idea": "We recapture with the queen." },
+              { "san": "Nc3", "idea": "White attacks the queen." },
+              { "san": "Qa5", "idea": "The modern retreat — stay active on a5.", "emphasis": "IMPORTANT" },
+              { "san": "d4", "idea": "White builds a center." },
+              { "san": "Nf6", "idea": "We develop." },
+              { "san": "Nf3", "idea": "White develops." },
+              { "san": "Bf5", "idea": "We develop the bishop actively." },
+              { "san": "Bc4", "idea": "White develops." },
+              { "san": "e6", "idea": "We solidify and prepare development." }
+            ]
           }
         ]
       },
@@ -827,7 +1479,21 @@
             "sideToTrain": "BLACK",
             "startingPositionId": 1,
             "priority": 1,
-            "positions": []
+            "positions": [],
+            "moves": [
+              { "san": "e4", "idea": "Center." },
+              { "san": "d5", "idea": "Scandinavian." },
+              { "san": "exd5", "idea": "Capture." },
+              { "san": "Qxd5", "idea": "Recapture." },
+              { "san": "Nc3", "idea": "Attack the queen." },
+              { "san": "Qd8", "idea": "The classical retreat — solid but passive.", "emphasis": "IMPORTANT" },
+              { "san": "d4", "idea": "White builds a center." },
+              { "san": "Nf6", "idea": "We develop." },
+              { "san": "Nf3", "idea": "White develops." },
+              { "san": "g6", "idea": "We prepare to fianchetto." },
+              { "san": "Bc4", "idea": "White develops." },
+              { "san": "Bg7", "idea": "We fianchetto — controlling the long diagonal." }
+            ]
           }
         ]
       }

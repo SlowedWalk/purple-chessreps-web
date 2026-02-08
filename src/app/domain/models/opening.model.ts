@@ -17,6 +17,12 @@ export interface Variation {
   lines: Line[];
 }
 
+export interface LineMove {
+  san: string;
+  idea?: string;
+  emphasis?: string;
+}
+
 export interface Line {
   id: number;
   variationId: number;
@@ -27,6 +33,7 @@ export interface Line {
   startingPosition: Position;
   priority: number;
   positions: LinePosition[];
+  moves?: LineMove[];
 }
 
 export interface LinePosition {

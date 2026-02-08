@@ -21,10 +21,12 @@
             ],
             "tsConfig": "tsconfig.app.json",
             "assets": [
+              "src/favicon.ico",
               "src/assets",
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "node_modules/cm-chessboard/assets",
+                "output": "/assets/chessboard"
               }
             ],
             "styles": [

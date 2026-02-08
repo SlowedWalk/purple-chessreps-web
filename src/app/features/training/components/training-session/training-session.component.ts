@@ -1,14 +1,20 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
-import { ChessBoardComponent } from '@/features/board/components/chess-board/chess-board.component';
-import { TrainingService } from '@/core/services/training.service';
-import { OpeningService } from '@/core/services/opening.service';
-import { TrainingMode } from '@/domain/models/training.model';
-import { Line } from '@/domain/models/opening.model';
-import { Position, MoveWithPosition } from '@/domain/models/position.model';
+import {Component, inject, signal, viewChild} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {ActivatedRoute} from '@angular/router';
+import {ChessBoardComponent, MoveInput} from '@/features/board/components/chess-board/chess-board.component';
+import {TrainingService} from '@/core/services/training.service';
+import {OpeningService} from '@/core/services/opening.service';
 import {EvaluationBarComponent} from '@/features/training/components/evaluation-bar/evaluation-bar.component';
-import sampleData from '../../../../../assets/data/openings.json'
+import {Line, LineMove} from '@/domain/models/opening.model';
+import {Chess} from 'chess.js';
+
+export interface ChatMessage {
+  moveNumber: number;
+  san: string;
+  idea: string;
+  side: 'white' | 'black';
+  emphasis?: string;
+}
 
 @Component({
   selector: 'app-training-session',
@@ -16,316 +22,334 @@ import sampleData from '../../../../../assets/data/openings.json'
   templateUrl: './training-session.component.html',
   styleUrl: './training-session.component.css'
 })
-export class TrainingSessionComponent implements OnInit {
+export class TrainingSessionComponent {
+  chessBoardComponent = viewChild<ChessBoardComponent>(ChessBoardComponent);
 
-  line = signal<Line | null>(null);
-  currentPosition = signal<Position | null>(null);
-  expectedMoves = signal<MoveWithPosition[]>([]);
+  private route = inject(ActivatedRoute);
+  private openingService = inject(OpeningService);
 
-  mode = signal<TrainingMode>(TrainingMode.PRACTICE);
-  isPlayerTurn = signal(false);
+  currentFen = signal<string>('start');
+  orientation = signal<'white' | 'black'>('white');
+  interactive = signal<boolean>(true);
+  playerSide = signal<'white' | 'black'>('white');
+
+  currentMoveIndex = signal<number>(0);
+  mistakes = signal<number>(0);
+  lineComplete = signal<boolean>(false);
+
   feedback = signal<string>('');
+  feedbackType = signal<'correct' | 'incorrect'>('correct');
 
-  showHint = signal(false);
-  moveHistory = signal<string[]>([]);
+  chatMessages = signal<ChatMessage[]>([]);
 
-  // Expose Math for template
-  protected readonly Math = Math;
+  private chess = new Chess();
+  private currentLine: Line | null = null;
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    public trainingService: TrainingService,
-    private openingService: OpeningService
-  ) {}
+  constructor(public trainingService: TrainingService) {
+    this.loadLineFromRoute();
+  }
 
-  ngOnInit(): void {
+  private loadLineFromRoute(): void {
     const lineId = Number(this.route.snapshot.paramMap.get('lineId'));
-    const mode = this.route.snapshot.queryParamMap.get('mode') as TrainingMode || TrainingMode.PRACTICE;
+    if (!lineId) return;
 
-    this.mode.set(mode);
-    this.loadLine(lineId);
-    console.log(this.line())
-  }
-
-  private loadLine(lineId: number): void {
-    this.trainingService.startSession(lineId, this.mode()).subscribe({
-      next: (session) => {
-        /*this.openingService.getLine(lineId).subscribe(line => {
-          this.line.set(line);
-          this.trainingService.currentLine.set(line);
-          this.startTraining();
-        });*/
-        sampleData.forEach(opening => {
-          opening.variations.forEach(variation => {
-            variation.lines.forEach(line => {
-              if (line.id === lineId) {
-                // @ts-ignore
-                this.line.set(line);
-                // @ts-ignore
-                this.trainingService.currentLine.set(line);
-                console.log("currentLine", this.trainingService.currentLine());
-                this.startTraining();
-              }
-            })
-          })
-        })
-      },
-      error: (error) => {
-        console.error('Failed to start session:', error);
-        this.feedback.set('Failed to load training session');
-      }
-    });
-  }
-
-  private startTraining(): void {
-    const line = this.line();
-    if (!line) return;
-
-    this.currentPosition.set(line.startingPosition);
-    this.trainingService.currentPosition.set(line.startingPosition);
-    this.loadExpectedMoves(line.startingPositionId);
-    this.checkPlayerTurn();
-  }
-
-  private loadExpectedMoves(positionId: number): void {
-    this.openingService.getMovesFromPosition(positionId).subscribe(moves => {
-      this.expectedMoves.set(moves);
-    });
-  }
-
-  private checkPlayerTurn(): void {
-    const line = this.line();
-    const position = this.currentPosition();
-    if (!line || !position) return;
-
-    const isPlayerMove = position.sideToMove === line.sideToTrain;
-    this.isPlayerTurn.set(isPlayerMove);
-
-    if (!isPlayerMove) {
-      // Make opponent's move automatically
-      this.makeOpponentMove();
+    // If openings are already loaded, find the line
+    const openings = this.openingService.openings();
+    if (openings.length > 0) {
+      this.initializeFromOpenings(lineId);
     } else {
-      this.feedback.set('Your turn!');
+      // Load openings first, then find the line
+      this.openingService.loadOpenings();
+      // Watch for openings to load (simple polling since loadOpenings uses subscribe internally)
+      const interval = setInterval(() => {
+        const loaded = this.openingService.openings();
+        if (loaded.length > 0) {
+          clearInterval(interval);
+          this.initializeFromOpenings(lineId);
+        }
+      }, 100);
     }
   }
 
-  private makeOpponentMove(): void {
-    const moves = this.expectedMoves();
-    if (moves.length === 0) {
-      this.feedback.set('Line complete! 🎉');
-      setTimeout(() => {
-        this.completeSession();
-      }, 2000);
-      return;
+  private initializeFromOpenings(lineId: number): void {
+    const openings = this.openingService.openings();
+    let foundLine: Line | null = null;
+
+    for (const opening of openings) {
+      for (const variation of opening.variations) {
+        for (const line of variation.lines) {
+          if (line.id === lineId) {
+            // Attach variation/opening info for display
+            foundLine = {
+              ...line,
+              variation: {...variation, opening, lines: []},
+            } as any;
+            break;
+          }
+        }
+        if (foundLine) break;
+      }
+      if (foundLine) break;
     }
 
-    // In practice mode, opponent always plays main line
-    const mainMove = moves.find(m => m.isMainMove) || moves[0];
+    if (!foundLine) return;
 
-    this.feedback.set(`Opponent plays: ${mainMove.san}`);
+    this.currentLine = foundLine;
+    this.trainingService.currentLine.set(foundLine);
 
-    setTimeout(() => {
-      this.executeMove(mainMove);
-    }, 800);
-  }
+    const side = foundLine.sideToTrain === 'WHITE' ? 'white' : 'black';
+    this.playerSide.set(side);
+    this.orientation.set(side);
 
-  onPlayerMove(move: { san: string; uci: string }): void {
+    this.chess.reset();
+    this.currentFen.set(this.chess.fen());
+    this.currentMoveIndex.set(0);
+    this.chatMessages.set([]);
+
+    // If it's not the player's turn first, auto-play opponent's opening move
     if (!this.isPlayerTurn()) {
-      this.feedback.set('Not your turn!');
-      return;
-    }
-
-    this.trainingService.validateMove(
-      move.san,
-      this.expectedMoves(),
-      this.currentPosition()!.fen
-    ).subscribe({
-      next: (result) => {
-        if (result.isCorrect) {
-          this.handleCorrectMove(move.san);
-        } else {
-          this.handleIncorrectMove(result.feedback);
-        }
-      },
-      error: (error) => {
-        console.error('Move validation error:', error);
-        this.feedback.set('Error validating move');
-      }
-    });
-  }
-
-  private handleCorrectMove(san: string): void {
-    this.trainingService.recordMove(true);
-    this.feedback.set('Correct! ✓');
-    this.showHint.set(false);
-
-    const nextMove = this.expectedMoves().find(m => m.san === san);
-    if (nextMove) {
-      setTimeout(() => {
-        this.executeMove(nextMove);
-      }, 500);
+      setTimeout(() => this.playNextOpponentMove(), 500);
     }
   }
 
-  private handleIncorrectMove(feedbackText: string): void {
-    this.trainingService.recordMove(false);
-    this.feedback.set(feedbackText);
+  // Template helpers
+  line() { return this.currentLine; }
+  mode(): string {
+    return this.trainingService.currentSession()?.mode || 'LEARN';
+  }
+  moveHistory() { return this.trainingService.moveHistory(); }
 
-    const mode = this.mode();
-    if (mode === TrainingMode.DRILL) {
-      // Reset on error in drill mode
-      setTimeout(() => {
-        this.feedback.set('Incorrect in drill mode! Resetting line...');
-        setTimeout(() => {
-          this.resetLine();
-        }, 1000);
-      }, 1500);
-    }
+  moves(): LineMove[] {
+    return this.currentLine?.moves || [];
   }
 
-  handleIllegalMove(): void {
-    this.feedback.set('❌ Illegal move! That move is not allowed in this position.');
-
-    const mode = this.mode();
-
-    // In drill mode, illegal moves reset the line
-    if (mode === TrainingMode.DRILL) {
-      this.trainingService.recordMove(false);
-      setTimeout(() => {
-        this.feedback.set('Illegal move in drill mode! Line reset.');
-        setTimeout(() => {
-          this.resetLine();
-        }, 1000);
-      }, 1500);
-    } else {
-      // In other modes, just show feedback
-      setTimeout(() => {
-        if (this.feedback().includes('Illegal move')) {
-          this.feedback.set('');
-        }
-      }, 2500);
-    }
+  isPlayerTurn(): boolean {
+    const turn = this.chess.turn(); // 'w' | 'b'
+    return (turn === 'w' && this.playerSide() === 'white') || (turn === 'b' && this.playerSide() === 'black');
   }
 
-  private executeMove(move: MoveWithPosition): void {
-    this.moveHistory.update(history => [...history, move.san]);
-    this.currentPosition.set(move.toPosition);
-    this.trainingService.currentPosition.set(move.toPosition);
-    this.loadExpectedMoves(move.toPosition.id);
-    this.checkPlayerTurn();
-  }
-
-  resetLine(): void {
-    this.moveHistory.set([]);
-    this.feedback.set('Line reset. Starting from the beginning...');
-    this.showHint.set(false);
-
-    setTimeout(() => {
-      this.startTraining();
-    }, 500);
-  }
-
-  private completeSession(): void {
-    this.trainingService.completeSession().subscribe({
-      next: () => {
-        this.router.navigate(['/training/summary']);
-      },
-      error: (error) => {
-        console.error('Failed to complete session:', error);
-        this.feedback.set('Error completing session');
-      }
-    });
+  exitSession(): void {
+    this.trainingService.resetSession();
+    this.resetLine();
   }
 
   requestHint(): void {
-    if (this.mode() === TrainingMode.DRILL) {
-      this.feedback.set('No hints in drill mode!');
-      setTimeout(() => {
-        if (this.feedback().includes('No hints')) {
-          this.feedback.set('');
-        }
-      }, 2000);
-      return;
-    }
-
-    const mainMove = this.expectedMoves().find(m => m.isMainMove);
-    if (mainMove) {
-      this.showHint.set(true);
-      this.feedback.set(`💡 Hint: Try ${mainMove.san}`);
-
-      if (mainMove.comment) {
-        setTimeout(() => {
-          this.feedback.set(`💡 Hint: Try ${mainMove.san} - ${mainMove.comment}`);
-        }, 500);
-      }
-    } else if (this.expectedMoves().length > 0) {
-      this.feedback.set(`💡 Hint: Try ${this.expectedMoves()[0].san}`);
+    const moves = this.moves();
+    const idx = this.currentMoveIndex();
+    if (idx < moves.length) {
+      this.showFeedback(`Hint: Try ${moves[idx].san}`, 'correct');
     } else {
-      this.feedback.set('No moves available from this position.');
+      this.showFeedback('No more moves in this line', 'correct');
     }
   }
 
   showNextMove(): void {
-    const moves = this.expectedMoves();
+    const moves = this.moves();
+    const idx = this.currentMoveIndex();
+    if (idx >= moves.length) return;
 
-    if (moves.length === 0) {
-      this.feedback.set('No moves available from this position.');
+    const expectedMove = moves[idx];
+    try {
+      const result = this.chess.move(expectedMove.san);
+      if (result) {
+        this.addChatMessage(idx, expectedMove);
+        this.currentMoveIndex.set(idx + 1);
+        this.currentFen.set(this.chess.fen());
+        this.trainingService.moveHistory.update(v => [...v, result.san]);
+
+        // Continue auto-playing if still not player's turn
+        if (!this.isPlayerTurn() && this.currentMoveIndex() < moves.length) {
+          setTimeout(() => this.playNextOpponentMove(), 500);
+        }
+      }
+    } catch (_) { /* ignore */ }
+  }
+
+  onMoveInput(move: MoveInput): void {
+    const moves = this.moves();
+    const idx = this.currentMoveIndex();
+
+    // Line is complete
+    if (idx >= moves.length) {
+      this.showFeedback('Line complete!', 'correct');
       return;
     }
 
-    // Show the main line move
-    const mainMove = moves.find(m => m.isMainMove) || moves[0];
+    try {
+      // Validate move with chess.js
+      const result = this.chess.move({
+        from: move.from,
+        to: move.to,
+        promotion: move.promotion || 'q'
+      });
 
-    if (this.mode() === TrainingMode.LEARN) {
-      // In learn mode, automatically make the move
-      this.feedback.set(`📖 Next move: ${mainMove.san}`);
-
-      if (mainMove.comment) {
-        this.feedback.set(`📖 Next move: ${mainMove.san} - ${mainMove.comment}`);
+      if (!result) {
+        this.handleIllegalMove();
+        return;
       }
 
-      setTimeout(() => {
-        this.executeMove(mainMove);
-      }, 1500);
-    } else {
-      // In other modes, just show hint
-      this.feedback.set(`📖 Next move is: ${mainMove.san}`);
-      this.showHint.set(true);
+      // Check against expected move from the line
+      const expectedMove = moves[idx];
+      const isCorrect = result.san === expectedMove.san;
 
-      if (mainMove.comment) {
-        setTimeout(() => {
-          this.feedback.set(`📖 Next move is: ${mainMove.san} - ${mainMove.comment}`);
-        }, 500);
-      }
-    }
-  }
-
-  exitSession(): void {
-    const mode = this.mode();
-    const accuracy = this.trainingService.accuracy();
-
-    let message = 'Are you sure you want to exit?';
-
-    if (this.trainingService.totalMoves() > 0) {
-      message = `Are you sure you want to exit? Your progress will be saved.\nAccuracy: ${accuracy.toFixed(0)}%`;
-    }
-
-    if (confirm(message)) {
-      if (this.trainingService.totalMoves() > 0) {
-        this.trainingService.completeSession().subscribe({
-          next: () => {
-            this.router.navigate(['/openings']);
-          },
-          error: (error) => {
-            console.error('Failed to save session:', error);
-            this.router.navigate(['/openings']);
-          }
-        });
+      if (isCorrect) {
+        this.handleCorrectMove(idx, expectedMove, result);
       } else {
-        this.trainingService.resetSession();
-        this.router.navigate(['/openings']);
+        this.handleIncorrectMove(expectedMove);
       }
+
+    } catch (error) {
+      console.error('Error processing move:', error);
+      this.handleIllegalMove();
     }
   }
+
+  private handleCorrectMove(idx: number, lineMove: LineMove, result: any): void {
+    this.addChatMessage(idx, lineMove);
+    this.currentMoveIndex.set(idx + 1);
+    this.showFeedback('Correct!', 'correct');
+
+    // Update board position
+    this.currentFen.set(this.chess.fen());
+
+    // Record stats
+    this.trainingService.recordMove(true);
+    this.trainingService.moveHistory.update(v => [...v, result.san]);
+
+    // Check if line is complete
+    if (this.currentMoveIndex() >= this.moves().length) {
+      this.lineComplete.set(true);
+      setTimeout(() => this.showFeedback('Line complete! Well done!', 'correct'), 500);
+      return;
+    }
+
+    // Auto-play opponent's next move(s)
+    if (!this.isPlayerTurn()) {
+      setTimeout(() => this.playNextOpponentMove(), 600);
+    }
+  }
+
+  private playNextOpponentMove(): void {
+    const moves = this.moves();
+    const idx = this.currentMoveIndex();
+
+    if (idx >= moves.length) {
+      this.lineComplete.set(true);
+      return;
+    }
+
+    const opponentMove = moves[idx];
+    try {
+      const result = this.chess.move(opponentMove.san);
+      if (result) {
+        this.addChatMessage(idx, opponentMove);
+        this.currentMoveIndex.set(idx + 1);
+        this.currentFen.set(this.chess.fen());
+        this.trainingService.moveHistory.update(v => [...v, result.san]);
+
+        // Update board visually
+        const boardRef = this.chessBoardComponent();
+        if (boardRef) {
+          boardRef.setPosition(this.chess.fen());
+          setTimeout(() => boardRef.enableInput(), 350);
+        }
+
+        // Check if line is complete after opponent move
+        if (this.currentMoveIndex() >= moves.length) {
+          this.lineComplete.set(true);
+          setTimeout(() => this.showFeedback('Line complete! Well done!', 'correct'), 500);
+          return;
+        }
+
+        // If still opponent's turn (shouldn't happen in normal play), continue
+        if (!this.isPlayerTurn() && this.currentMoveIndex() < moves.length) {
+          setTimeout(() => this.playNextOpponentMove(), 600);
+        }
+      }
+    } catch (e) {
+      console.error('Error playing opponent move:', e);
+    }
+  }
+
+  private handleIncorrectMove(expectedMove: LineMove): void {
+    this.mistakes.update(v => v + 1);
+    this.showFeedback(`Incorrect. Expected: ${expectedMove.san}`, 'incorrect');
+
+    // Undo the move
+    this.chess.undo();
+    this.currentFen.set(this.chess.fen());
+
+    // Record stats
+    this.trainingService.recordMove(false);
+
+    // Re-enable input after a delay
+    setTimeout(() => {
+      const boardRef = this.chessBoardComponent();
+      if (boardRef) {
+        boardRef.setPosition(this.chess.fen());
+        boardRef.enableInput();
+      }
+    }, 800);
+  }
+
+  private handleIllegalMove(): void {
+    this.showFeedback('Illegal move', 'incorrect');
+
+    setTimeout(() => {
+      const boardRef = this.chessBoardComponent();
+      if (boardRef) {
+        boardRef.enableInput();
+      }
+    }, 500);
+  }
+
+  private addChatMessage(moveIndex: number, lineMove: LineMove): void {
+    const moveNumber = Math.floor(moveIndex / 2) + 1;
+    const side: 'white' | 'black' = moveIndex % 2 === 0 ? 'white' : 'black';
+
+    const message: ChatMessage = {
+      moveNumber,
+      san: lineMove.san,
+      idea: lineMove.idea || '',
+      side,
+      emphasis: lineMove.emphasis
+    };
+
+    this.chatMessages.update(msgs => [...msgs, message]);
+  }
+
+  private showFeedback(message: string, type: 'correct' | 'incorrect'): void {
+    this.feedback.set(message);
+    this.feedbackType.set(type);
+
+    setTimeout(() => {
+      this.feedback.set('');
+    }, 2500);
+  }
+
+  resetLine(): void {
+    const boardRef = this.chessBoardComponent();
+
+    this.chess.reset();
+    this.currentFen.set(this.chess.fen());
+    this.currentMoveIndex.set(0);
+    this.mistakes.set(0);
+    this.lineComplete.set(false);
+    this.interactive.set(true);
+    this.chatMessages.set([]);
+    this.trainingService.moveHistory.set([]);
+    this.trainingService.correctMoves.set(0);
+    this.trainingService.totalMoves.set(0);
+
+    if (boardRef) {
+      boardRef.reset();
+    }
+
+    // If opponent moves first, auto-play
+    if (!this.isPlayerTurn() && this.moves().length > 0) {
+      setTimeout(() => this.playNextOpponentMove(), 500);
+    }
+  }
+
+  protected readonly Math = Math;
 }

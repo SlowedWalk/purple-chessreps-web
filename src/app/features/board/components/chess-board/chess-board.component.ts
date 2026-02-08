@@ -1,287 +1,360 @@
 import {
+  AfterViewInit,
   Component,
-  Input,
-  Output,
-  EventEmitter,
-  signal,
-  computed,
   effect,
-  OnInit
+  EventEmitter,
+  Input,
+  OnDestroy,
+  Output,
+  signal,
+  WritableSignal
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Chess } from 'chess.js';
-import { ChessPieceComponent } from '../chess-piece/chess-piece.component';
-import {Piece, Square} from '@/domain/models/chess.model';
-import {ChessEngineService} from '@/core/services/chess-engine.service';
+// chessground factory function is exported as a named export.
+import { Chessground } from 'chessground';
+import type { Square } from 'chess.js';
+import {NgxChessgroundComponent} from 'ngx-chessground';
+
+export interface MoveInput {
+  from: string;
+  to: string;
+  promotion?: string;
+}
 
 @Component({
+  standalone: true,
   selector: 'app-chess-board',
-  imports: [CommonModule, ChessPieceComponent],
+  imports: [CommonModule, NgxChessgroundComponent],
   templateUrl: './chess-board.component.html',
   styleUrl: './chess-board.component.css'
 })
-export class ChessBoardComponent implements OnInit {
-  @Input() set fen(value: string) {
-    if (value) {
-      this._fen.set(value);
-      this.loadPosition(value);
-    }
-  }
+export class ChessBoardComponent implements AfterViewInit, OnDestroy {
+  @Input() boardId = 'chessboard-' + Math.random().toString(36).substr(2, 9);
+  @Input() fen = signal<string>('start');
+  @Input() orientation = signal<'white' | 'black'>('white');
+  @Input({transform: (value: boolean): WritableSignal<boolean> => signal(value)}) interactive = signal<boolean>(true);
+  @Input({transform: (value: string): WritableSignal<string> => signal(value)}) playerSide = signal<'white' | 'black'>('white');
 
-  @Input() flipped = false;
-  @Input() interactive = true;
-  @Input() showCoordinates = true;
-  @Input() highlightLastMove = true;
-  @Input() highlightLegalMoves = true;
+  // Animation inputs used by the template classes
+  @Input({transform: (value: boolean): WritableSignal<boolean> => signal(value)}) correctAnimation = signal<boolean>(false);
+  @Input({transform: (value: boolean): WritableSignal<boolean> => signal(value)}) errorAnimation = signal<boolean>(false);
 
-  @Output() moveMade = new EventEmitter<{ san: string; uci: string }>();
-  @Output() illegalMoveAttempt = new EventEmitter<void>();
+  @Output() moveInput = new EventEmitter<MoveInput>();
+  @Output() boardReady = new EventEmitter<void>();
 
-  private _fen = signal('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
-  private game!: Chess;
+  // chessground instance
+  private board: any = null;
+  private inputEnabled = false;
+  private initialFen: string = 'start';
+  private chess = new Chess();
+  private currentFrom: string | null = null;
+  private lastMove: [string, string] | undefined;
 
-  // Board state
-  selectedSquare = signal<Square | null>(null);
-  legalMovesFromSelected = signal<Square[]>([]);
-  lastMove = signal<{ from: Square; to: Square } | null>(null);
-
-  // Visual feedback
-  showCorrectAnimation = signal(false);
-  showErrorAnimation = signal(false);
-
-  // Computed board representation
-  squares = computed(() => {
-    const squares: Array<{ square: Square; piece: Piece | null; isLight: boolean }> = [];
-
-    for (let rank = 7; rank >= 0; rank--) {
-      for (let file = 0; file < 8; file++) {
-        const square: Square = { file, rank };
-        const piece = this.getPieceAt(square);
-        const isLight = (file + rank) % 2 === 1;
-
-        squares.push({ square, piece, isLight });
-      }
-    }
-
-    return this.flipped ? squares.reverse() : squares;
-  });
-
-  constructor(private chessEngine: ChessEngineService) {
+  constructor() {
+    // Watch for FEN changes
     effect(() => {
-      if (this.showCorrectAnimation()) {
-        setTimeout(() => this.showCorrectAnimation.set(false), 500);
+      const newFen = this.fen();
+      if (this.board && newFen !== this.getCurrentFen()) {
+        this.setPosition(newFen);
       }
-      if (this.showErrorAnimation()) {
-        setTimeout(() => this.showErrorAnimation.set(false), 300);
+    });
+
+    // Watch for orientation changes
+    effect(() => {
+      const newOrientation = this.orientation();
+      if (this.board) {
+        this.board.setOrientation(newOrientation);
       }
     });
   }
 
-  ngOnInit(): void {
-    this.loadPosition(this._fen());
-    console.log(this.squares());
+  ngAfterViewInit(): void {
+    this.initializeBoard();
   }
 
-  private loadPosition(fen: string): void {
-    console.log(fen)
-    this.game = this.chessEngine.createGame(fen);
-    this.selectedSquare.set(null);
-    this.legalMovesFromSelected.set([]);
-  }
-
-  onSquareClick(square: Square): void {
-    if (!this.interactive) return;
-
-    const selected = this.selectedSquare();
-
-    if (selected) {
-      // Attempt to make move
-      if (this.isLegalMoveSquare(square)) {
-        this.makeMove(selected, square);
-      } else if (this.getPieceAt(square)?.color === this.game.turn()) {
-        // Select different piece
-        this.selectSquare(square);
-      } else {
-        // Clear selection
-        this.clearSelection();
-      }
-    } else {
-      // Select piece
-      const piece = this.getPieceAt(square);
-      if (piece && piece.color === this.game.turn()) {
-        this.selectSquare(square);
-      }
+  ngOnDestroy(): void {
+    this.disableInput();
+    if (this.board) {
+      this.board.destroy();
+      this.board = null;
     }
   }
 
-  onPieceDragStart(square: Square): void {
-    if (!this.interactive) return;
-    this.selectSquare(square);
-  }
-
-  onPieceDrop(fromSquare: Square, toSquare: Square): void {
-    if (!this.interactive) return;
-
-    if (this.isLegalMove(fromSquare, toSquare)) {
-      this.makeMove(fromSquare, toSquare);
-    } else {
-      this.showError();
-      this.clearSelection();
+  private initializeBoard(): void {
+    const container = document.getElementById(this.boardId);
+    if (!container) {
+      console.error(`Board container not found: ${this.boardId}`);
+      return;
     }
-  }
 
-  private selectSquare(square: Square): void {
-    this.selectedSquare.set(square);
-
-    if (this.highlightLegalMoves) {
-      const legalMoves = this.chessEngine.getLegalMoves(this.game, square);
-      const legalSquares = legalMoves.map(move => {
-        const toSquare = move.length === 2 ? move : move.slice(2, 4);
-        return this.chessEngine.algebraicToSquare(toSquare);
-      });
-      this.legalMovesFromSelected.set(legalSquares);
-    }
-  }
-
-  private clearSelection(): void {
-    this.selectedSquare.set(null);
-    this.legalMovesFromSelected.set([]);
-  }
-
-  private makeMove(from: Square, to: Square): void {
-    const fromAlg = this.chessEngine.squareToAlgebraic(from);
-    const toAlg = this.chessEngine.squareToAlgebraic(to);
-
-    // Check for promotion
-    const piece = this.getPieceAt(from);
-    const needsPromotion = piece?.type === 'p' &&
-      ((to.rank === 7 && piece.color === 'w') ||
-        (to.rank === 0 && piece.color === 'b'));
-
-    if (needsPromotion) {
-      // TODO: Show promotion dialog
-      this.executeMoveWithPromotion(from, to, 'q');
-    } else {
-      this.executeMove(from, to);
-    }
-  }
-
-  private executeMove(from: Square, to: Square, promotion?: string): void {
     try {
-      const beforeMove = this.game.fen();
-      const success = this.chessEngine.makeMove(this.game, from, to, promotion);
+      this.initialFen = this.fen();
 
-      if (success) {
-        const history = this.game.history({ verbose: true });
-        const lastMove = history[history.length - 1];
+      // Initialize chess engine from initial FEN
+      try {
+        if (this.initialFen && this.initialFen !== 'start') {
+          this.chess.load(this.initialFen);
+        } else {
+          this.chess.reset();
+          this.initialFen = 'start';
+        }
+      } catch (_) {
+        this.chess.reset();
+        this.initialFen = 'start';
+      }
 
-        this.lastMove.set({ from, to });
-        this.clearSelection();
-        this.showCorrect();
+      // Initialize chessground
+      const baseConfig: any = {
+        orientation: this.orientation(),
+        animation: { enabled: true, duration: 300 },
+        highlight: { lastMove: true, check: true },
+        drawable: { enabled: false },
+        // Setup will be applied below via set() to reflect FEN
+        events: {
+          move: (from: string, to: string) => {
+            this.onCgMove(from, to);
+          }
+        },
+        movable: {
+          free: false,
+          showDests: true
+        }
+      };
 
-        this.moveMade.emit({
-          san: lastMove.san,
-          uci: lastMove.from + lastMove.to + (lastMove.promotion || '')
-        });
+      // Instantiate chessground
+      this.board = Chessground(container as HTMLElement, baseConfig);
+
+      // Apply initial position
+      this.applyFenToBoard(this.initialFen);
+
+      // Enable input if interactive
+      if (this.interactive()) {
+        this.enableInput();
+      }
+
+      this.boardReady.emit();
+    } catch (error) {
+      console.error('Error initializing chessboard (chessground):', error);
+    }
+  }
+
+  // Public API methods
+
+  public setPosition(fen: string, animated: boolean = true): void {
+    if (!this.board) return;
+
+    try {
+      // Sync chess engine first
+      if (fen && fen !== 'start') {
+        this.chess.load(fen);
       } else {
-        this.showError();
-        this.illegalMoveAttempt.emit();
+        this.chess.reset();
+      }
+      this.applyFenToBoard(this.chess.fen(), animated);
+    } catch (error) {
+      console.error('Error setting position:', error);
+    }
+  }
+
+  public makeMove(from: string, to: string, animated: boolean = true): void {
+    if (!this.board) return;
+
+    try {
+      // Disable input during animation
+      this.disableInput();
+
+      // Update engine
+      const mv = this.chess.move({ from, to, promotion: 'q' });
+      if (!mv) {
+        // illegal - ignore
+        if (this.interactive()) this.enableInput();
+        return;
+      }
+
+      this.lastMove = [from, to];
+      this.applyFenToBoard(this.chess.fen(), animated);
+
+      // Re-enable after animation
+      if (this.interactive()) {
+        setTimeout(() => this.enableInput(), animated ? 300 : 0);
       }
     } catch (error) {
-      console.error('Move execution error:', error);
-      this.showError();
-      this.illegalMoveAttempt.emit();
+      console.error('Error making move:', error);
+      this.enableInput();
     }
   }
 
-  private executeMoveWithPromotion(from: Square, to: Square, promotion: string): void {
-    this.executeMove(from, to, promotion);
+  public reset(): void {
+    if (!this.board) return;
+
+    // Disable input first
+    this.disableInput();
+
+    // Reset engine and UI
+    try {
+      if (this.initialFen && this.initialFen !== 'start') {
+        this.chess.load(this.initialFen);
+      } else {
+        this.chess.reset();
+      }
+      this.lastMove = undefined;
+      this.applyFenToBoard(this.chess.fen(), true);
+    } finally {
+      if (this.interactive()) {
+        setTimeout(() => this.enableInput(), 50);
+      }
+    }
   }
 
-  private isLegalMove(from: Square, to: Square): boolean {
-    return this.chessEngine.isLegalMove(this.game, from, to);
-  }
-
-  private isLegalMoveSquare(square: Square): boolean {
-    return this.legalMovesFromSelected().some(
-      s => s.file === square.file && s.rank === square.rank
-    );
-  }
-
-  private getPieceAt(square: Square): Piece | null {
-    return this.chessEngine.getPieceAt(this.game, square);
-  }
-
-  isSquareSelected(square: Square): boolean {
-    const selected = this.selectedSquare();
-    return selected !== null &&
-      selected.file === square.file &&
-      selected.rank === square.rank;
-  }
-
-  isSquareHighlighted(square: Square): boolean {
-    return this.legalMovesFromSelected().some(
-      s => s.file === square.file && s.rank === square.rank
-    );
-  }
-
-  isLastMoveSquare(square: Square): boolean {
-    if (!this.highlightLastMove) return false;
-    const last = this.lastMove();
-    if (!last) return false;
-
-    return (last.from.file === square.file && last.from.rank === square.rank) ||
-      (last.to.file === square.file && last.to.rank === square.rank);
-  }
-
-  getSquareClasses(square: Square, isLight: boolean): string[] {
-    const classes: string[] = [
-      isLight ? 'bg-board-light' : 'bg-board-dark',
-      'relative',
-      'aspect-square'
-    ];
-
-    if (this.isSquareSelected(square)) {
-      classes.push('bg-board-selected');
-    } else if (this.isSquareHighlighted(square)) {
-      classes.push('bg-board-highlight');
-    } else if (this.isLastMoveSquare(square)) {
-      classes.push('bg-board-lastMove');
+  public enableInput(): void {
+    if (!this.board) {
+      console.warn('Cannot enable input: board not initialized');
+      return;
     }
 
-    if (this.interactive) {
-      classes.push('cursor-pointer', 'hover:opacity-90');
+    if (this.inputEnabled) {
+      return;
     }
 
-    return classes;
+    try {
+      const side = this.playerSide();
+      const turnColor = this.chess.turn() === 'w' ? 'white' : 'black';
+      const isPlayersTurn = side === turnColor;
+      const dests = this.computeDests();
+      this.board.set({
+        movable: {
+          // Only allow dragging when it's the player's turn; otherwise leave undefined
+          color: isPlayersTurn ? side : undefined,
+          dests,
+          free: false,
+          showDests: true
+        },
+        turnColor
+      });
+      this.inputEnabled = true;
+    } catch (error) {
+      console.error('Error enabling input:', error);
+    }
   }
 
-  getFileLabel(file: number): string {
-    return String.fromCharCode(97 + file); // a-h
+  public disableInput(): void {
+    if (!this.board || !this.inputEnabled) {
+      return;
+    }
+
+    try {
+      this.board.set({
+        movable: { color: undefined, dests: new Map<string, string[]>() }
+      });
+      this.inputEnabled = false;
+    } catch (error) {
+      console.error('Error disabling input:', error);
+    }
   }
 
-  getRankLabel(rank: number): string {
-    return (rank + 1).toString(); // 1-8
+  public getCurrentFen(): string {
+    return this.chess.fen();
   }
 
-  private showCorrect(): void {
-    this.showCorrectAnimation.set(true);
+  // Template helpers for animations
+  public showCorrectAnimation(): boolean { return this.correctAnimation(); }
+  public showErrorAnimation(): boolean { return this.errorAnimation(); }
+
+  // Private helper methods
+
+  private playerColor(): 'white' | 'black' {
+    return this.playerSide() === 'white' ? 'white' : 'black';
   }
 
-  private showError(): void {
-    this.showErrorAnimation.set(true);
+  private onCgMove(from: string, to: string): void {
+    const legal = (this.chess.moves({ square: from as Square, verbose: true }) as any[]).some(m => m.to === to);
+    if (!legal) {
+      // revert by reapplying fen
+      this.applyFenToBoard(this.chess.fen(), false);
+      return;
+    }
+
+    this.chess.move({ from, to, promotion: 'q' });
+    const newFen = this.chess.fen();
+    this.lastMove = [from, to];
+    this.applyFenToBoard(newFen, true);
+
+    this.moveInput.emit({ from, to, promotion: 'q' });
   }
 
-  // Public API for external control
-  makeMoveSan(san: string): boolean {
-    return this.chessEngine.makeMoveSan(this.game, san);
+  private handleMove(move: { from: string; to: string; promotion?: string }): void {
+    // Disable input immediately to prevent double moves
+    this.disableInput();
+
+    try {
+      // Highlight the move
+      this.highlightMove(move.from, move.to);
+
+      // Emit the move for validation by parent component
+      this.moveInput.emit({
+        from: move.from,
+        to: move.to,
+        promotion: move.promotion
+      });
+
+    } catch (error) {
+      console.error('Error handling move:', error);
+      // Re-enable input on error
+      this.enableInput();
+    }
   }
 
-  reset(): void {
-    this.loadPosition(this._fen());
+  private highlightMove(fromSquare: string, toSquare: string): void {
+    if (!this.board) return;
+    this.lastMove = [fromSquare, toSquare];
+    try {
+      this.board.set({ lastMove: [fromSquare, toSquare] });
+    } catch (error) {
+      // ignore highlight errors
+    }
   }
 
-  getCurrentFen(): string {
-    return this.game.fen();
+  private clearMarkers(): void {
+    // not needed with chessground approach; kept as no-op
+  }
+
+  private addMarker(square: string, type: string): void {
+    // no-op with chessground; we rely on lastMove highlighting
+  }
+
+  private getMarkerType(type: string): any { return type; }
+
+  private getInputEventType(): any { return {}; }
+
+  private computeDests(): Map<string, string[]> {
+    // Chessground expects Map<from, string[]> for movable.dests
+    const dests = new Map<string, string[]>();
+    const add = (from: string, tos: string[]) => dests.set(from, tos);
+    const files = 'abcdefgh'.split('');
+    for (const f of files) {
+      for (let r = 1; r <= 8; r++) {
+        const s = `${f}${r}`;
+        const moves = (this.chess.moves({ square: s as Square, verbose: true }) as any[]).map(m => m.to);
+        if (moves.length) add(s, moves);
+      }
+    }
+    return dests;
+  }
+
+  private applyFenToBoard(fen: string, animated: boolean = true): void {
+    if (!this.board) return;
+    try {
+      const turn = this.chess.turn() === 'w' ? 'white' : 'black';
+      const cfg: any = {
+        fen,
+        turnColor: turn,
+        orientation: this.orientation(),
+        lastMove: this.lastMove
+      };
+      this.board.set(cfg);
+    } catch (e) {
+      console.error('Failed to apply FEN to chessground:', e);
+    }
   }
 }

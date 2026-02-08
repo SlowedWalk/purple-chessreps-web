@@ -1,25 +1,105 @@
-.chess-board-container {
+.chess-board-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
   transition: all 0.3s ease;
-}
-.bg-board-light {
-  background-color: #ecdab9;
+  padding: 1rem;
 }
 
-.bg-board-dark {
-  background-color: #c4a076;
-  padding: 2rem;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+.board-container {
+  width: 100%;
+  max-width: 600px;
+  aspect-ratio: 1;
 }
 
-.board-wrapper {
-  display: inline-block;
-  padding: 2rem;
-  background: linear-gradient(145deg, #f3f4f6, #e5e7eb);
+/* Make the ngx-chessground host fill the container */
+::host ::ng-deep ngx-chessground {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
+
+/* Ensure proper board sizing */
+:host {
+  display: block;
+  width: 100%;
+}
+
+/* =========================
+   Chessground specific rules
+   ========================= */
+:host ::ng-deep .cg-wrap {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+:host ::ng-deep .cg-board {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+:host ::ng-deep .cg-piece {
+  cursor: grab !important;
+  pointer-events: all !important;
+}
+
+:host ::ng-deep .cg-piece.dragging {
+  cursor: grabbing !important;
+  opacity: 0.7;
+  z-index: 1000;
+}
+
+:host ::ng-deep .cg-square {
+  pointer-events: all !important;
+}
+
+
+/* Animation effects */
 .animate-glow {
   animation: glow 0.5s ease-in-out;
 }
 
 .animate-shake {
   animation: shake 0.3s ease-in-out;
+}
+
+@keyframes glow {
+  0%, 100% {
+    filter: drop-shadow(0 0 0 rgba(34, 197, 94, 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 20px rgba(34, 197, 94, 0.8));
+  }
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-10px);
+  }
+  75% {
+    transform: translateX(10px);
+  }
+}
+
+/* Responsive sizing */
+@media (max-width: 768px) {
+  .board-container {
+    max-width: 500px;
+  }
+}
+
+@media (max-width: 640px) {
+  .board-container {
+    max-width: 400px;
+  }
+
+  .chess-board-wrapper {
+    padding: 0.5rem;
+  }
 }

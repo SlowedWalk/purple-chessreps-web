@@ -41,9 +41,9 @@
 
         <div class="text-center">
           <div class="text-2xl font-bold text-gray-700">
-            {{ moveHistory().length }}
+            {{ currentMoveIndex() }}/{{ moves().length }}
           </div>
-          <div class="text-xs text-gray-500">Moves Played</div>
+          <div class="text-xs text-gray-500">Progress</div>
         </div>
       </div>
     </div>
@@ -55,19 +55,41 @@
     <!-- Chess Board Section -->
     <div class="lg:col-span-2">
       <div class="card p-8">
-        <app-chess-board
-          [fen]="currentPosition()?.fen || 'startpos'"
-          [interactive]="isPlayerTurn()"
-          [showCoordinates]="true"
-          [highlightLastMove]="true"
-          [highlightLegalMoves]="mode() !== 'DRILL'"
-          (moveMade)="onPlayerMove($event)"
-          (illegalMoveAttempt)="handleIllegalMove()">
-        </app-chess-board>
+        <div class="w-full flex justify-center">
+          <app-chess-board
+            [fen]="currentFen"
+            [orientation]="orientation"
+            [playerSide]="playerSide()"
+            [interactive]="isPlayerTurn()"
+            [correctAnimation]="feedbackType() === 'correct'"
+            [errorAnimation]="feedbackType() === 'incorrect'"
+            (moveInput)="onMoveInput($event)"
+            class="w-full max-w-2xl">
+          </app-chess-board>
+        </div>
+
+        <!-- Feedback Toast -->
+        @if (feedback()) {
+          <div
+            class="mt-4 p-3 rounded-lg text-center font-medium animate-slide-up"
+            [ngClass]="{
+              'bg-green-50 text-green-800 border border-green-200': feedbackType() === 'correct',
+              'bg-red-50 text-red-800 border border-red-200': feedbackType() === 'incorrect'
+            }">
+            {{ feedback() }}
+          </div>
+        }
 
         <!-- Turn Indicator -->
-        <div class="mt-6 text-center">
-          @if (isPlayerTurn()) {
+        <div class="mt-4 text-center">
+          @if (lineComplete()) {
+            <div class="inline-flex items-center gap-2 px-4 py-2 bg-green-50 text-green-700 rounded-lg font-medium">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+              </svg>
+              Line Complete!
+            </div>
+          } @else if (isPlayerTurn()) {
             <div class="inline-flex items-center gap-2 px-4 py-2 bg-primary-50 text-primary-700 rounded-lg font-medium">
               <div class="w-2 h-2 bg-primary-500 rounded-full animate-pulse"></div>
               Your Turn
@@ -85,33 +107,44 @@
     <!-- Side Panel -->
     <div class="space-y-6">
 
-      <!-- Feedback Panel -->
+      <!-- Move Ideas Chat -->
       <div class="card">
-        <h3 class="text-lg font-semibold mb-4 text-gray-900">Feedback</h3>
+        <h3 class="text-lg font-semibold mb-4 text-gray-900">Move Ideas</h3>
 
-        @if (feedback()) {
-          <div
-            class="p-4 rounded-lg mb-4 animate-slide-up"
-            [ngClass]="{
-              'bg-green-50 text-green-800 border border-green-200': feedback().includes('Correct'),
-              'bg-red-50 text-red-800 border border-red-200': feedback().includes('Incorrect') || feedback().includes('Try'),
-              'bg-blue-50 text-blue-800 border border-blue-200': feedback().includes('Hint'),
-              'bg-gray-50 text-gray-800 border border-gray-200': !feedback().includes('Correct') && !feedback().includes('Incorrect') && !feedback().includes('Hint')
-            }">
-            {{ feedback() }}
-          </div>
-        }
+        <div class="chat-container space-y-3 max-h-96 overflow-y-auto pr-1" #chatContainer>
+          @if (chatMessages().length === 0) {
+            <p class="text-gray-500 text-sm text-center py-4">Play a move to see ideas...</p>
+          }
 
-        @if (currentPosition()?.comment) {
-          <div class="p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-900">
-            <div class="font-medium mb-1">💡 Position Insight</div>
-            {{ currentPosition()?.comment }}
-          </div>
-        }
+          @for (msg of chatMessages(); track $index) {
+            <div
+              class="chat-bubble animate-slide-up"
+              [ngClass]="{
+                'chat-bubble-white': msg.side === 'white',
+                'chat-bubble-black': msg.side === 'black',
+                'chat-bubble-emphasis': msg.emphasis === 'IMPORTANT'
+              }">
+              <div class="chat-bubble-header">
+                <span class="chat-move-badge" [ngClass]="{'bg-white text-gray-800': msg.side === 'white', 'bg-gray-700 text-white': msg.side === 'black'}">
+                  {{ msg.moveNumber }}.{{ msg.side === 'black' ? '..' : '' }} {{ msg.san }}
+                </span>
+              </div>
+              @if (msg.idea) {
+                <p class="chat-bubble-text">{{ msg.idea }}</p>
+              }
+              @if (msg.emphasis === 'IMPORTANT') {
+                <div class="chat-emphasis-tag">Key Move</div>
+              }
+            </div>
+          }
+        </div>
+      </div>
 
-        <!-- Actions -->
-        <div class="mt-4 flex flex-col gap-2">
-          @if (mode() !== 'DRILL' && isPlayerTurn()) {
+      <!-- Actions -->
+      <div class="card">
+        <h3 class="text-lg font-semibold mb-4 text-gray-900">Actions</h3>
+        <div class="flex flex-col gap-2">
+          @if (!lineComplete() && isPlayerTurn()) {
             <button
               (click)="requestHint()"
               class="btn-secondary w-full flex items-center justify-center gap-2">
@@ -122,7 +155,7 @@
             </button>
           }
 
-          @if (mode() === 'LEARN') {
+          @if (!lineComplete()) {
             <button
               (click)="showNextMove()"
               class="btn-primary w-full flex items-center justify-center gap-2">
@@ -151,63 +184,22 @@
         @if (moveHistory().length === 0) {
           <p class="text-gray-500 text-sm text-center py-4">No moves yet</p>
         } @else {
-          <div class="space-y-1 max-h-64 overflow-y-auto">
+          <div class="space-y-1 max-h-48 overflow-y-auto">
             @for (move of moveHistory(); track $index) {
               <div
-                class="flex items-center gap-2 px-3 py-2 rounded hover:bg-gray-50 transition-colors"
+                class="flex items-center gap-2 px-3 py-1.5 rounded hover:bg-gray-50 transition-colors"
                 [class.bg-primary-50]="$index === moveHistory().length - 1">
                 <span class="text-xs font-mono text-gray-400 w-8">
                   {{ Math.floor($index / 2) + 1 }}.
                 </span>
-                <span class="font-medium text-gray-900 flex-1">
+                <span class="font-medium text-gray-900 flex-1 text-sm">
                   {{ move }}
                 </span>
-                @if ($index === moveHistory().length - 1) {
-                  <svg class="w-4 h-4 text-primary-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                  </svg>
-                }
               </div>
             }
           </div>
         }
       </div>
-
-      <!-- Expected Moves (for Learn mode) -->
-      @if (mode() === 'LEARN' && expectedMoves().length > 0) {
-        <div class="card">
-          <h3 class="text-lg font-semibold mb-4 text-gray-900">Available Moves</h3>
-          <div class="space-y-2">
-            @for (move of expectedMoves(); track move.id) {
-              <div
-                class="p-3 rounded-lg border transition-colors cursor-pointer hover:bg-gray-50"
-                [class.border-primary-300]="move.isMainMove"
-                [class.bg-primary-50]="move.isMainMove"
-                [class.border-gray-200]="!move.isMainMove">
-                <div class="flex items-center justify-between">
-                  <span class="font-medium text-gray-900">{{ move.san }}</span>
-                  @if (move.isMainMove) {
-                    <span class="text-xs px-2 py-1 bg-primary-100 text-primary-700 rounded-full">
-                      Main Line
-                    </span>
-                  }
-                </div>
-                @if (move.comment) {
-                  <p class="text-xs text-gray-600 mt-1">{{ move.comment }}</p>
-                }
-              </div>
-            }
-          </div>
-        </div>
-      }
-
-      <!-- Evaluation Bar (if enabled) -->
-      @if (trainingService.showEvaluation() && currentPosition()?.evaluation !== undefined) {
-        <div class="card">
-          <h3 class="text-lg font-semibold mb-4 text-gray-900">Position Evaluation</h3>
-          <app-evaluation-bar [evaluation]="currentPosition()!.evaluation!"></app-evaluation-bar>
-        </div>
-      }
 
     </div>
   </div>
