@@ -109,7 +109,7 @@ export class ChessBoardComponent implements AfterViewInit, OnDestroy {
         orientation: this.orientation(),
         animation: { enabled: true, duration: 300 },
         highlight: { lastMove: true, check: true },
-        drawable: { enabled: false },
+        drawable: { enabled: true, autoShapes: [] },
         // Setup will be applied below via set() to reflect FEN
         events: {
           move: (from: string, to: string) => {
@@ -250,6 +250,16 @@ export class ChessBoardComponent implements AfterViewInit, OnDestroy {
 
   public getCurrentFen(): string {
     return this.chess.fen();
+  }
+
+  public highlightSquare(square: string): void {
+    if (!this.board) return;
+    this.board.setAutoShapes([{ orig: square, brush: 'green' }]);
+  }
+
+  public clearHighlights(): void {
+    if (!this.board) return;
+    this.board.setAutoShapes([]);
   }
 
   // Template helpers for animations

@@ -1,6 +1,6 @@
 import {Component, inject, signal, viewChild} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {ChessBoardComponent, MoveInput} from '@/features/board/components/chess-board/chess-board.component';
 import {TrainingService} from '@/core/services/training.service';
 import {OpeningService} from '@/core/services/opening.service';
@@ -8,12 +8,9 @@ import {EvaluationBarComponent} from '@/features/training/components/evaluation-
 import {Line, LineMove} from '@/domain/models/opening.model';
 import {Chess} from 'chess.js';
 
-export interface ChatMessage {
-  moveNumber: number;
-  san: string;
-  idea: string;
-  side: 'white' | 'black';
-  emphasis?: string;
+export interface IdeaMessage {
+  text: string;
+  type: 'description' | 'idea' | 'error';
 }
 
 @Component({
@@ -26,6 +23,7 @@ export class TrainingSessionComponent {
   chessBoardComponent = viewChild<ChessBoardComponent>(ChessBoardComponent);
 
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private openingService = inject(OpeningService);
 
   currentFen = signal<string>('start');
@@ -40,7 +38,16 @@ export class TrainingSessionComponent {
   feedback = signal<string>('');
   feedbackType = signal<'correct' | 'incorrect'>('correct');
 
-  chatMessages = signal<ChatMessage[]>([]);
+  // Single idea message that replaces previous
+  currentIdea = signal<IdeaMessage | null>(null);
+
+  // Move navigation
+  fenHistory = signal<string[]>([]);  // FEN after each move (index 0 = starting position)
+  sanHistory = signal<string[]>([]);  // SAN for each move played
+  viewIndex = signal<number>(0);      // Which position we're viewing (0 = start, max = fenHistory.length)
+
+  // Hint/Solve toggle
+  hintActive = signal<boolean>(false);
 
   private chess = new Chess();
   private currentLine: Line | null = null;
@@ -53,14 +60,11 @@ export class TrainingSessionComponent {
     const lineId = Number(this.route.snapshot.paramMap.get('lineId'));
     if (!lineId) return;
 
-    // If openings are already loaded, find the line
     const openings = this.openingService.openings();
     if (openings.length > 0) {
       this.initializeFromOpenings(lineId);
     } else {
-      // Load openings first, then find the line
       this.openingService.loadOpenings();
-      // Watch for openings to load (simple polling since loadOpenings uses subscribe internally)
       const interval = setInterval(() => {
         const loaded = this.openingService.openings();
         if (loaded.length > 0) {
@@ -79,7 +83,6 @@ export class TrainingSessionComponent {
       for (const variation of opening.variations) {
         for (const line of variation.lines) {
           if (line.id === lineId) {
-            // Attach variation/opening info for display
             foundLine = {
               ...line,
               variation: {...variation, opening, lines: []},
@@ -93,7 +96,7 @@ export class TrainingSessionComponent {
     }
 
     if (!foundLine) return;
-
+    console.log(foundLine);
     this.currentLine = foundLine;
     this.trainingService.currentLine.set(foundLine);
 
@@ -104,11 +107,24 @@ export class TrainingSessionComponent {
     this.chess.reset();
     this.currentFen.set(this.chess.fen());
     this.currentMoveIndex.set(0);
-    this.chatMessages.set([]);
+
+    // Initialize navigation history with starting position
+    this.fenHistory.set([this.chess.fen()]);
+    this.sanHistory.set([]);
+    this.viewIndex.set(0);
+
+    // Show opening description as initial idea
+    const description = foundLine.variation?.opening?.description;
+    if (description) {
+      this.currentIdea.set({text: description, type: 'description'});
+    }
 
     // If it's not the player's turn first, auto-play opponent's opening move
     if (!this.isPlayerTurn()) {
       setTimeout(() => this.playNextOpponentMove(), 500);
+    } else {
+      // Show the first move's idea if available
+      this.showUpcomingMoveIdea();
     }
   }
 
@@ -124,23 +140,47 @@ export class TrainingSessionComponent {
   }
 
   isPlayerTurn(): boolean {
-    const turn = this.chess.turn(); // 'w' | 'b'
+    const turn = this.chess.turn();
     return (turn === 'w' && this.playerSide() === 'white') || (turn === 'b' && this.playerSide() === 'black');
   }
 
   exitSession(): void {
     this.trainingService.resetSession();
-    this.resetLine();
+    this.router.navigate(['/openings']);
   }
 
   requestHint(): void {
+    if (this.hintActive()) {
+      // Solve mode: play the correct move
+      this.solveMove();
+      return;
+    }
+
     const moves = this.moves();
     const idx = this.currentMoveIndex();
-    if (idx < moves.length) {
-      this.showFeedback(`Hint: Try ${moves[idx].san}`, 'correct');
-    } else {
-      this.showFeedback('No more moves in this line', 'correct');
+    if (idx >= moves.length) return;
+
+    // Find the source square of the expected move
+    const expectedSan = moves[idx].san;
+    const possibleMoves = this.chess.moves({verbose: true});
+    const match = possibleMoves.find((m: any) => m.san === expectedSan);
+
+    if (match) {
+      const boardRef = this.chessBoardComponent();
+      if (boardRef) {
+        boardRef.highlightSquare(match.from);
+      }
+      this.hintActive.set(true);
     }
+  }
+
+  private solveMove(): void {
+    this.hintActive.set(false);
+    const boardRef = this.chessBoardComponent();
+    if (boardRef) {
+      boardRef.clearHighlights();
+    }
+    this.showNextMove();
   }
 
   showNextMove(): void {
@@ -152,31 +192,48 @@ export class TrainingSessionComponent {
     try {
       const result = this.chess.move(expectedMove.san);
       if (result) {
-        this.addChatMessage(idx, expectedMove);
         this.currentMoveIndex.set(idx + 1);
         this.currentFen.set(this.chess.fen());
         this.trainingService.moveHistory.update(v => [...v, result.san]);
 
+        // Update navigation history
+        this.pushToHistory(result.san);
+
+        // Show this move's idea
+        if (expectedMove.idea) {
+          this.currentIdea.set({text: expectedMove.idea, type: 'idea'});
+        }
+
         // Continue auto-playing if still not player's turn
         if (!this.isPlayerTurn() && this.currentMoveIndex() < moves.length) {
           setTimeout(() => this.playNextOpponentMove(), 500);
+        } else {
+          this.showUpcomingMoveIdea();
         }
       }
     } catch (_) { /* ignore */ }
   }
 
   onMoveInput(move: MoveInput): void {
+    // If viewing a past position, resume from there
+    this.resumeFromViewIfNeeded();
+
     const moves = this.moves();
     const idx = this.currentMoveIndex();
 
-    // Line is complete
     if (idx >= moves.length) {
       this.showFeedback('Line complete!', 'correct');
       return;
     }
 
+    // Clear hint state on any move attempt
+    if (this.hintActive()) {
+      this.hintActive.set(false);
+      const boardRef = this.chessBoardComponent();
+      if (boardRef) boardRef.clearHighlights();
+    }
+
     try {
-      // Validate move with chess.js
       const result = this.chess.move({
         from: move.from,
         to: move.to,
@@ -188,7 +245,6 @@ export class TrainingSessionComponent {
         return;
       }
 
-      // Check against expected move from the line
       const expectedMove = moves[idx];
       const isCorrect = result.san === expectedMove.san;
 
@@ -205,9 +261,13 @@ export class TrainingSessionComponent {
   }
 
   private handleCorrectMove(idx: number, lineMove: LineMove, result: any): void {
-    this.addChatMessage(idx, lineMove);
     this.currentMoveIndex.set(idx + 1);
     this.showFeedback('Correct!', 'correct');
+
+    // Show this move's idea
+    if (lineMove.idea) {
+      this.currentIdea.set({text: lineMove.idea, type: 'idea'});
+    }
 
     // Update board position
     this.currentFen.set(this.chess.fen());
@@ -215,6 +275,9 @@ export class TrainingSessionComponent {
     // Record stats
     this.trainingService.recordMove(true);
     this.trainingService.moveHistory.update(v => [...v, result.san]);
+
+    // Update navigation history
+    this.pushToHistory(result.san);
 
     // Check if line is complete
     if (this.currentMoveIndex() >= this.moves().length) {
@@ -227,12 +290,13 @@ export class TrainingSessionComponent {
     if (!this.isPlayerTurn()) {
       setTimeout(() => this.playNextOpponentMove(), 600);
     } else {
-      // Still player's turn — re-enable input with updated dests
+      // Still player's turn — re-enable input and show upcoming idea
       const boardRef = this.chessBoardComponent();
       if (boardRef) {
         boardRef.setPosition(this.chess.fen());
         boardRef.enableInput();
       }
+      this.showUpcomingMoveIdea();
     }
   }
 
@@ -249,10 +313,12 @@ export class TrainingSessionComponent {
     try {
       const result = this.chess.move(opponentMove.san);
       if (result) {
-        this.addChatMessage(idx, opponentMove);
         this.currentMoveIndex.set(idx + 1);
         this.currentFen.set(this.chess.fen());
         this.trainingService.moveHistory.update(v => [...v, result.san]);
+
+        // Update navigation history
+        this.pushToHistory(result.san);
 
         // Update board visually
         const boardRef = this.chessBoardComponent();
@@ -268,9 +334,12 @@ export class TrainingSessionComponent {
           return;
         }
 
-        // If still opponent's turn (shouldn't happen in normal play), continue
+        // If still opponent's turn, continue
         if (!this.isPlayerTurn() && this.currentMoveIndex() < moves.length) {
           setTimeout(() => this.playNextOpponentMove(), 600);
+        } else {
+          // Now it's player's turn — show the upcoming move's idea
+          this.showUpcomingMoveIdea();
         }
       }
     } catch (e) {
@@ -280,7 +349,10 @@ export class TrainingSessionComponent {
 
   private handleIncorrectMove(expectedMove: LineMove): void {
     this.mistakes.update(v => v + 1);
-    this.showFeedback(`Incorrect. Expected: ${expectedMove.san}`, 'incorrect');
+    this.showFeedback('Incorrect move', 'incorrect');
+
+    // Show error in idea section
+    this.currentIdea.set({text: 'You made an incorrect move.', type: 'error'});
 
     // Undo the move
     this.chess.undo();
@@ -289,14 +361,16 @@ export class TrainingSessionComponent {
     // Record stats
     this.trainingService.recordMove(false);
 
-    // Re-enable input after a delay
+    // Re-enable input after a delay and restore the move idea
     setTimeout(() => {
       const boardRef = this.chessBoardComponent();
       if (boardRef) {
         boardRef.setPosition(this.chess.fen());
         boardRef.enableInput();
       }
-    }, 800);
+      // Restore the upcoming move's idea
+      this.showUpcomingMoveIdea();
+    }, 1200);
   }
 
   private handleIllegalMove(): void {
@@ -310,19 +384,94 @@ export class TrainingSessionComponent {
     }, 500);
   }
 
-  private addChatMessage(moveIndex: number, lineMove: LineMove): void {
-    const moveNumber = Math.floor(moveIndex / 2) + 1;
-    const side: 'white' | 'black' = moveIndex % 2 === 0 ? 'white' : 'black';
+  /** Show the idea for the next move the player needs to make */
+  private showUpcomingMoveIdea(): void {
+    const moves = this.moves();
+    const idx = this.currentMoveIndex();
+    // if it is the first move, show the opening description
+    if (idx === 0) {
+      const description = this.currentLine?.variation?.opening?.description;
+      if (description) {
+        this.currentIdea.set({text: description, type: 'description'});
+      }
+    } else if (idx < moves.length && moves[idx].idea) {
+      this.currentIdea.set({text: moves[idx].idea!, type: 'idea'});
+    }
+  }
 
-    const message: ChatMessage = {
-      moveNumber,
-      san: lineMove.san,
-      idea: lineMove.idea || '',
-      side,
-      emphasis: lineMove.emphasis
-    };
+  // --- Navigation methods ---
 
-    this.chatMessages.update(msgs => [...msgs, message]);
+  private pushToHistory(san: string): void {
+    this.fenHistory.update(h => [...h, this.chess.fen()]);
+    this.sanHistory.update(h => [...h, san]);
+    this.viewIndex.set(this.fenHistory().length - 1);
+  }
+
+  navigateBack(): void {
+    const idx = this.viewIndex();
+    if (idx > 0) {
+      this.viewIndex.set(idx - 1);
+      this.updateBoardToViewIndex();
+    }
+  }
+
+  navigateForward(): void {
+    const idx = this.viewIndex();
+    if (idx < this.fenHistory().length - 1) {
+      this.viewIndex.set(idx + 1);
+      this.updateBoardToViewIndex();
+    }
+  }
+
+  private updateBoardToViewIndex(): void {
+    const fen = this.fenHistory()[this.viewIndex()];
+    const boardRef = this.chessBoardComponent();
+    if (boardRef && fen) {
+      boardRef.setPosition(fen);
+      // Disable input while browsing history (unless at latest position)
+      if (this.isAtLatestPosition()) {
+        boardRef.enableInput();
+      } else {
+        boardRef.disableInput();
+      }
+    }
+  }
+
+  isAtLatestPosition(): boolean {
+    return this.viewIndex() === this.fenHistory().length - 1;
+  }
+
+  canNavigateBack(): boolean {
+    return this.viewIndex() > 0;
+  }
+
+  canNavigateForward(): boolean {
+    return this.viewIndex() < this.fenHistory().length - 1;
+  }
+
+  /** Get the display text for current navigation position */
+  navDisplayText(): string {
+    const idx = this.viewIndex();
+    const sans = this.sanHistory();
+    if (sans.length === 0) return 'Start';
+    if (idx === 0) return 'Start';
+    const moveIdx = idx - 1; // sanHistory is 0-indexed for moves, viewIndex 0 = start position
+    const moveNum = Math.floor(moveIdx / 2) + 1;
+    const side = moveIdx % 2 === 0 ? '' : '...';
+    return `${moveNum}.${side} ${sans[moveIdx]}`;
+  }
+
+  private resumeFromViewIfNeeded(): void {
+    if (!this.isAtLatestPosition()) {
+      // Jump back to current training position
+      const latestFen = this.fenHistory()[this.fenHistory().length - 1];
+      this.viewIndex.set(this.fenHistory().length - 1);
+      const boardRef = this.chessBoardComponent();
+      if (boardRef && latestFen) {
+        boardRef.setPosition(latestFen);
+        boardRef.enableInput();
+      }
+    }
   }
 
   private showFeedback(message: string, type: 'correct' | 'incorrect'): void {
@@ -343,18 +492,33 @@ export class TrainingSessionComponent {
     this.mistakes.set(0);
     this.lineComplete.set(false);
     this.interactive.set(true);
-    this.chatMessages.set([]);
+    this.currentIdea.set(null);
+    this.hintActive.set(false);
     this.trainingService.moveHistory.set([]);
     this.trainingService.correctMoves.set(0);
     this.trainingService.totalMoves.set(0);
 
+    // Reset navigation
+    this.fenHistory.set([this.chess.fen()]);
+    this.sanHistory.set([]);
+    this.viewIndex.set(0);
+
     if (boardRef) {
       boardRef.reset();
+      boardRef.clearHighlights();
+    }
+
+    // Show opening description
+    const description = this.currentLine?.variation?.opening?.description;
+    if (description) {
+      this.currentIdea.set({text: description, type: 'description'});
     }
 
     // If opponent moves first, auto-play
     if (!this.isPlayerTurn() && this.moves().length > 0) {
       setTimeout(() => this.playNextOpponentMove(), 500);
+    } else {
+      this.showUpcomingMoveIdea();
     }
   }
 

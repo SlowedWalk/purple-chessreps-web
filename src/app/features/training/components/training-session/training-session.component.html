@@ -107,35 +107,39 @@
     <!-- Side Panel -->
     <div class="space-y-6">
 
-      <!-- Move Ideas Chat -->
+      <!-- Move Idea -->
       <div class="card">
-        <h3 class="text-lg font-semibold mb-4 text-gray-900">Move Ideas</h3>
+        <h3 class="text-lg font-semibold mb-4 text-gray-900">Move Idea</h3>
 
-        <div class="chat-container space-y-3 max-h-96 overflow-y-auto pr-1" #chatContainer>
-          @if (chatMessages().length === 0) {
-            <p class="text-gray-500 text-sm text-center py-4">Play a move to see ideas...</p>
-          }
-
-          @for (msg of chatMessages(); track $index) {
+        <div class="idea-container">
+          @if (currentIdea(); as idea) {
             <div
-              class="chat-bubble animate-slide-up"
+              class="idea-message animate-slide-up"
               [ngClass]="{
-                'chat-bubble-white': msg.side === 'white',
-                'chat-bubble-black': msg.side === 'black',
-                'chat-bubble-emphasis': msg.emphasis === 'IMPORTANT'
+                'idea-description': idea.type === 'description',
+                'idea-hint': idea.type === 'idea',
+                'idea-error': idea.type === 'error'
               }">
-              <div class="chat-bubble-header">
-                <span class="chat-move-badge" [ngClass]="{'bg-white text-gray-800': msg.side === 'white', 'bg-gray-700 text-white': msg.side === 'black'}">
-                  {{ msg.moveNumber }}.{{ msg.side === 'black' ? '..' : '' }} {{ msg.san }}
-                </span>
-              </div>
-              @if (msg.idea) {
-                <p class="chat-bubble-text">{{ msg.idea }}</p>
+              @if (idea.type === 'description') {
+                <div class="idea-label">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  Opening
+                </div>
               }
-              @if (msg.emphasis === 'IMPORTANT') {
-                <div class="chat-emphasis-tag">Key Move</div>
+              @if (idea.type === 'error') {
+                <div class="idea-label idea-label-error">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                  </svg>
+                  Incorrect
+                </div>
               }
+              <p class="idea-text">{{ idea.text }}</p>
             </div>
+          } @else {
+            <p class="text-gray-500 text-sm text-center py-4">Waiting for line to start...</p>
           }
         </div>
       </div>
@@ -147,22 +151,19 @@
           @if (!lineComplete() && isPlayerTurn()) {
             <button
               (click)="requestHint()"
-              class="btn-secondary w-full flex items-center justify-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
-              </svg>
-              Show Hint
-            </button>
-          }
-
-          @if (!lineComplete()) {
-            <button
-              (click)="showNextMove()"
-              class="btn-primary w-full flex items-center justify-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
-              </svg>
-              Show Next Move
+              class="w-full flex items-center justify-center gap-2"
+              [ngClass]="hintActive() ? 'btn-primary' : 'btn-secondary'">
+              @if (hintActive()) {
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
+                </svg>
+                Solve
+              } @else {
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                </svg>
+                Show Hint
+              }
             </button>
           }
 
@@ -177,28 +178,34 @@
         </div>
       </div>
 
-      <!-- Move History -->
+      <!-- Move Navigation -->
       <div class="card">
-        <h3 class="text-lg font-semibold mb-4 text-gray-900">Move History</h3>
+        <h3 class="text-lg font-semibold mb-4 text-gray-900">Moves</h3>
 
-        @if (moveHistory().length === 0) {
-          <p class="text-gray-500 text-sm text-center py-4">No moves yet</p>
-        } @else {
-          <div class="space-y-1 max-h-48 overflow-y-auto">
-            @for (move of moveHistory(); track $index) {
-              <div
-                class="flex items-center gap-2 px-3 py-1.5 rounded hover:bg-gray-50 transition-colors"
-                [class.bg-primary-50]="$index === moveHistory().length - 1">
-                <span class="text-xs font-mono text-gray-400 w-8">
-                  {{ Math.floor($index / 2) + 1 }}.
-                </span>
-                <span class="font-medium text-gray-900 flex-1 text-sm">
-                  {{ move }}
-                </span>
-              </div>
-            }
+        <div class="move-nav">
+          <button
+            class="move-nav-btn"
+            [disabled]="!canNavigateBack()"
+            (click)="navigateBack()">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+          </button>
+
+          <div class="move-nav-display">
+            <span class="move-nav-text">{{ navDisplayText() }}</span>
+            <span class="move-nav-counter">{{ viewIndex() }} / {{ sanHistory().length }}</span>
           </div>
-        }
+
+          <button
+            class="move-nav-btn"
+            [disabled]="!canNavigateForward()"
+            (click)="navigateForward()">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
       </div>
 
     </div>
