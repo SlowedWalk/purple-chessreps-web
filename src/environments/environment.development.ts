@@ -1,5 +1,5 @@
 export const environment = {
   production: false,
-  useMockData: true,
-  apiUrl: 'http://localhost:8080/api'
+  useMockData: false,
+  apiUrl: 'http://localhost:5000/api'
 };

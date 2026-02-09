@@ -16,7 +16,7 @@ import { Position, MoveWithPosition } from '@/domain/models/position.model';
 })
 export class TrainingService {
 
-  private readonly apiUrl = '/api/training';
+  private readonly apiUrl = 'http://localhost:5000/api/training';
 
   currentSession = signal<TrainingSession | null>(null);
   currentLine = signal<Line | null>(null);

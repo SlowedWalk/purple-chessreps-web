@@ -4,7 +4,6 @@ import { Router, RouterModule } from '@angular/router';
 import { TrainingService } from '@/core/services/training.service';
 import { OpeningService } from '@/core/services/opening.service';
 import { LineProgress } from '@/domain/models/training.model';
-import {OpeningService2} from '@/service/opening.service';
 
 @Component({
   selector: 'app-dashboard',

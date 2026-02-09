@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { Opening, Line, Variation } from '@/domain/models/opening.model';
+import {Opening, Line} from '@/domain/models/opening.model';
 import { Position, MoveWithPosition } from '@/domain/models/position.model';
 
 @Injectable({
@@ -9,7 +9,7 @@ import { Position, MoveWithPosition } from '@/domain/models/position.model';
 })
 export class OpeningService {
 
-  private readonly apiUrl = '/api/openings';
+  private readonly apiUrl = 'http://localhost:5000/api/openings';
 
   openings = signal<Opening[]>([]);
   selectedOpening = signal<Opening | null>(null);
@@ -17,14 +17,9 @@ export class OpeningService {
   constructor(private http: HttpClient) {}
 
   loadOpenings() {
-    /*return this.http.get<Opening[]>(this.apiUrl).pipe(
+    return this.http.get<Opening[]>(this.apiUrl).pipe(
       tap(openings => this.openings.set(openings))
-    );*/
-    this.http.get<any>('assets/data/openings.json').subscribe({
-      next: openings => this.openings.set(openings),
-      error: error => console.error('Failed to load openings:', error),
-      complete: () => console.log('Openings loaded successfully')
-    });
+    );
   }
 
   getOpening(id: number): Observable<Opening> {

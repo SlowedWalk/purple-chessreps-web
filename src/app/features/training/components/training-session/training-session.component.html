@@ -107,9 +107,99 @@
     <!-- Side Panel -->
     <div class="space-y-6">
 
-      <!-- TODO add a button that show a dropdown to select a training mode, i.e (Learn, Practice, Drill, Time Trials, Puzzle, Arena)-->
-      <!-- TODO add a button that show a dropdown to select a from a list of openings-->
-      <!-- TODO add a button that show a dropdown to select a from a list of line of the current opening with the current line display as #{lineId}-->
+      <!-- Selectors -->
+      <div class="card">
+        <div class="flex flex-col gap-2">
+
+          <!-- Training Mode Selector -->
+          <div class="dropdown-wrapper">
+            <button
+              (click)="toggleModeDropdown()"
+              class="dropdown-toggle">
+              <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+              </svg>
+              <span class="flex-1 text-left">{{ mode() }}</span>
+              <svg class="w-4 h-4 text-gray-400 transition-transform" [class.rotate-180]="showModeDropdown()" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            @if (showModeDropdown()) {
+              <div class="dropdown-menu">
+                @for (m of trainingModes; track m) {
+                  <button
+                    (click)="selectMode(m)"
+                    class="dropdown-item"
+                    [class.dropdown-item-active]="m === currentMode()">
+                    {{ m }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Opening Selector -->
+          <div class="dropdown-wrapper">
+            <button
+              (click)="toggleOpeningDropdown()"
+              class="dropdown-toggle">
+              <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+              </svg>
+              <span class="flex-1 text-left truncate">{{ line()?.variation?.opening?.name || 'Select Opening' }}</span>
+              <svg class="w-4 h-4 text-gray-400 transition-transform" [class.rotate-180]="showOpeningDropdown()" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            @if (showOpeningDropdown()) {
+              <div class="dropdown-menu dropdown-menu-scroll">
+                @for (opening of allOpenings(); track opening.id) {
+                  <button
+                    (click)="selectOpening(opening)"
+                    class="dropdown-item"
+                    [class.dropdown-item-active]="opening.id === line()?.variation?.opening?.id">
+                    <span class="flex-1 truncate">{{ opening.name }}</span>
+                    <span class="dropdown-item-badge" [class.dropdown-item-badge-white]="opening.color === 'WHITE'" [class.dropdown-item-badge-black]="opening.color === 'BLACK'">
+                      {{ opening.color === 'WHITE' ? 'W' : 'B' }}
+                    </span>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Line Selector -->
+          <div class="dropdown-wrapper">
+            <button
+              (click)="toggleLineDropdown()"
+              class="dropdown-toggle">
+              <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/>
+              </svg>
+              <span class="flex-1 text-left truncate">{{ line()?.name || 'Select Line' }}</span>
+              <span class="text-xs text-gray-400 font-mono">#{{ line()?.id }}</span>
+              <svg class="w-4 h-4 text-gray-400 transition-transform" [class.rotate-180]="showLineDropdown()" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            @if (showLineDropdown()) {
+              <div class="dropdown-menu dropdown-menu-scroll">
+                @for (l of currentOpeningLines(); track l.id) {
+                  <button
+                    (click)="selectLine(l)"
+                    class="dropdown-item"
+                    [class.dropdown-item-active]="l.id === line()?.id">
+                    <span class="flex-1 truncate">{{ l.name }}</span>
+                    <span class="text-xs text-gray-400 font-mono">#{{ l.id }}</span>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+        </div>
+      </div>
+
       <!-- Move Idea -->
       <div class="card">
         <h3 class="text-lg font-semibold mb-4 text-gray-900">Move Idea</h3>

@@ -5,7 +5,8 @@ import {ChessBoardComponent, MoveInput} from '@/features/board/components/chess-
 import {TrainingService} from '@/core/services/training.service';
 import {OpeningService} from '@/core/services/opening.service';
 import {EvaluationBarComponent} from '@/features/training/components/evaluation-bar/evaluation-bar.component';
-import {Line, LineMove} from '@/domain/models/opening.model';
+import {Line, LineMove, Opening } from '@/domain/models/opening.model';
+import {TrainingMode} from '@/domain/models/training.model';
 import {Chess} from 'chess.js';
 
 export interface IdeaMessage {
@@ -48,6 +49,15 @@ export class TrainingSessionComponent {
 
   // Hint/Solve toggle
   hintActive = signal<boolean>(false);
+
+  // Dropdown visibility
+  showModeDropdown = signal<boolean>(false);
+  showOpeningDropdown = signal<boolean>(false);
+  showLineDropdown = signal<boolean>(false);
+
+  // Available training modes
+  trainingModes: TrainingMode[] = Object.values(TrainingMode);
+  currentMode = signal<TrainingMode>(TrainingMode.LEARN);
 
   private chess = new Chess();
   private currentLine: Line | null = null;
@@ -131,12 +141,69 @@ export class TrainingSessionComponent {
   // Template helpers
   line() { return this.currentLine; }
   mode(): string {
-    return this.trainingService.currentSession()?.mode || 'LEARN';
+    return this.currentMode();
   }
   moveHistory() { return this.trainingService.moveHistory(); }
 
   moves(): LineMove[] {
     return this.currentLine?.moves || [];
+  }
+
+  /** All loaded openings */
+  allOpenings(): Opening[] {
+    return this.openingService.openings();
+  }
+
+  /** Lines of the current opening */
+  currentOpeningLines(): Line[] {
+    const opening = this.currentLine?.variation?.opening;
+    if (!opening) return [];
+    const full = this.openingService.openings().find(o => o.id === opening.id);
+    if (!full) return [];
+    const lines: Line[] = [];
+    for (const v of full.variations) {
+      for (const l of v.lines) {
+        lines.push({...l, variation: {...v, opening: full, lines: []}} as any);
+      }
+    }
+    return lines;
+  }
+
+  selectMode(mode: TrainingMode): void {
+    this.currentMode.set(mode);
+    this.showModeDropdown.set(false);
+  }
+
+  selectOpening(opening: Opening): void {
+    this.showOpeningDropdown.set(false);
+    // Navigate to the first line of the first variation
+    const firstLine = opening.variations?.[0]?.lines?.[0];
+    if (firstLine) {
+      this.router.navigate(['/training', firstLine.id]);
+    }
+  }
+
+  selectLine(line: Line): void {
+    this.showLineDropdown.set(false);
+    this.router.navigate(['/training', line.id]);
+  }
+
+  toggleModeDropdown(): void {
+    this.showModeDropdown.update(v => !v);
+    this.showOpeningDropdown.set(false);
+    this.showLineDropdown.set(false);
+  }
+
+  toggleOpeningDropdown(): void {
+    this.showOpeningDropdown.update(v => !v);
+    this.showModeDropdown.set(false);
+    this.showLineDropdown.set(false);
+  }
+
+  toggleLineDropdown(): void {
+    this.showLineDropdown.update(v => !v);
+    this.showModeDropdown.set(false);
+    this.showOpeningDropdown.set(false);
   }
 
   isPlayerTurn(): boolean {
@@ -428,9 +495,8 @@ export class TrainingSessionComponent {
     const boardRef = this.chessBoardComponent();
     if (boardRef && fen) {
       boardRef.setPosition(fen);
-      // Disable input while browsing history (unless at latest position)
-      /*Todo make it possible to move pieces from history, and the new position should be the latest position and save to position history*/
-      if (this.isAtLatestPosition()) {
+      // Always enable input — user can make moves from any history position
+      if (this.isAtLatestPosition() && this.isPlayerTurn()) {
         boardRef.enableInput();
       } else {
         boardRef.disableInput();
@@ -464,14 +530,23 @@ export class TrainingSessionComponent {
 
   private resumeFromViewIfNeeded(): void {
     if (!this.isAtLatestPosition()) {
-      // Jump back to current training position
-      const latestFen = this.fenHistory()[this.fenHistory().length - 1];
-      this.viewIndex.set(this.fenHistory().length - 1);
-      const boardRef = this.chessBoardComponent();
-      if (boardRef && latestFen) {
-        boardRef.setPosition(latestFen);
-        boardRef.enableInput();
+      const vi = this.viewIndex();
+      // Truncate history forward from the viewed position
+      this.fenHistory.update(h => h.slice(0, vi + 1));
+      this.sanHistory.update(h => h.slice(0, vi));
+
+      // Reset chess engine to the viewed position
+      const fen = this.fenHistory()[vi];
+      if (fen) {
+        this.chess.load(fen);
+        this.currentFen.set(fen);
       }
+
+      // Adjust currentMoveIndex to match the viewed position (vi = number of moves made)
+      this.currentMoveIndex.set(vi);
+
+      // Sync training service move history
+      this.trainingService.moveHistory.set([...this.sanHistory()]);
     }
   }
 

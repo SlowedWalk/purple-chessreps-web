@@ -3,17 +3,20 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { OpeningService } from '@/core/services/opening.service';
-import { Opening, Variation, Line } from '@/domain/models/opening.model';
+import {Opening, Variation, Line } from '@/domain/models/opening.model';
+import {MessageService} from 'primeng/api';
+import {Toast} from 'primeng/toast';
 
 @Component({
   selector: 'app-opening-selector',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, Toast],
   templateUrl: './opening-selector.component.html',
-  styleUrls: ['./opening-selector.component.css']
+  styleUrls: ['./opening-selector.component.css'],
+  providers: [MessageService]
 })
 export class OpeningSelectorComponent implements OnInit {
-  private openingService =inject(OpeningService);
+  private openingService = inject(OpeningService);
 
   openings = this.openingService.openings;
   selectedOpening = signal<Opening | null>(null);
@@ -36,6 +39,7 @@ export class OpeningSelectorComponent implements OnInit {
 
   constructor(
     private router: Router,
+    private messageService: MessageService,
   ) {}
 
   ngOnInit(): void {
@@ -43,12 +47,25 @@ export class OpeningSelectorComponent implements OnInit {
   }
 
   loadOpenings(): void {
-    this.openingService.loadOpenings();
+    this.openingService.loadOpenings().subscribe();
   }
 
   selectOpening(opening: Opening): void {
-    this.selectedOpening.set(opening);
-    this.selectedVariation.set(null);
+    this.openingService.getOpening(opening.id).subscribe({
+      next: result => {
+        this.selectedOpening.set(result);
+      },
+      error: (err) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Oops...',
+          detail: 'Something went wrong.' + ' ' + err
+        });
+      },
+      complete: () => {
+        this.selectedVariation.set(null);
+      }
+    });
   }
 
   selectVariation(variation: Variation): void {
